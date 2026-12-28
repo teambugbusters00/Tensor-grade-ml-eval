@@ -56,6 +56,9 @@ main {min-width:0;width:100%;max-width:1280px;margin:auto;padding:32px 38px 55px
 h1 {font-size:clamp(40px,6vw,72px);font-weight:760;line-height:.99;letter-spacing:-.07em;margin:16px 0;max-width:880px}
 .hero p {font-size:17px;max-width:720px;color:#d5e4db;line-height:1.65;margin:14px 0 20px}
 .hero a {color:#c3e5d3}
+.hero-actions {display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:22px 0 0}
+.hero-actions .launch {display:inline-flex;align-items:center;min-height:44px;padding:11px 15px;border-radius:5px;background:#e3f2e9;color:#143c2b;text-decoration:none;font-size:14px;font-weight:800}
+.hero-actions .launch:hover {background:#fff}
 .hero-top {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
 .hero-badge {display:none}
 .hero-metrics {border-top:1px solid #587164;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:24px;margin-top:24px;gap:18px}
@@ -186,7 +189,8 @@ pre {max-width:390px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf
     <a href="#risk-lab"><span>02</span>Risk model</a>
     <a href="#regression-lab"><span>03</span>Numerical checks</a>
     <a href="#inspector"><span>04</span>Counterexample</a>
-    <a href="#method"><span>05</span>Scope & sources</a>
+    <a href="/experiment-verifier"><span>05</span>Experiment verifier</a>
+    <a href="#method"><span>06</span>Scope &amp; sources</a>
   </nav>
   <div class="sidefoot"><div><span id="healthdot" class="pulse"></span><span id="health">Checking engine</span></div><div>CPU research · no uploaded code</div></div>
 </aside>
@@ -197,7 +201,7 @@ pre {max-width:390px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf
       <div class="eyebrow">Test quality, not just candidate quality.</div>
       <h1>Find what the grader misses.</h1>
       <p>A mutation testing lab and trained risk ranker for ML exercise authors. Measure which wrong implementations survive, inspect the numerical edge cases, and decide where extra tests are worth the budget.</p>
-      <a href="https://www.linkedin.com/posts/pratham-grover-428123147_we-give-all-our-users-free-gpus-to-run-kernels-activity-7487730236168523778-PeDW">Why this authoring workflow matters</a>
+      <div class="hero-actions"><a href="/experiment-verifier" class="launch">Open experiment verifier</a><a href="https://www.linkedin.com/posts/pratham-grover-428123147_we-give-all-our-users-free-gpus-to-run-kernels-activity-7487730236168523778-PeDW">Why this authoring workflow matters</a></div>
       <div class="hero-metrics" aria-live="polite">
         <div class="hero-metric"><div id="heroCandidates" class="n">–</div><div class="label">Public execution records</div></div>
         <div class="hero-metric"><div id="heroMutation" class="n">–</div><div class="label">Property-suite mutant rejection</div></div>
@@ -269,7 +273,7 @@ pre {max-width:390px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf
   </section>
 
   <section id="method" class="panel">
-    <div class="panelhead"><div class="section-mark"><b>05</b> Research boundaries</div><h2>What these results establish.</h2></div>
+    <div class="panelhead"><div class="section-mark"><b>06</b> Research boundaries</div><h2>What these results establish.</h2></div>
     <div class="panelbody method">
       <div><h3>Independent author-side audit</h3><p>Hand-authored mutation families and numerical fixtures are synthetic. Evaluation seeds and families are distinct from development but not independently blinded. Correlated mutation trials are not population accuracy.</p></div>
       <div><h3>Real execution-label model</h3><p>DSCodeBench-derived records are public model-generated candidate execution outcomes, not TensorTonic telemetry or real learner submissions. The model ranks risk; it cannot grant acceptance.</p></div>
