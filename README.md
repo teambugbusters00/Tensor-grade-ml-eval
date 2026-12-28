@@ -92,6 +92,13 @@ python server.py
 
 Open http://localhost:8000. The verified production deployment is at [tensorgrade-ml-eval.onrender.com](https://tensorgrade-ml-eval.onrender.com). Both the CLI and dashboard invoke the same tested Python engine. The service is deployable using `render.yaml`; Render's PORT environment variable is supported.
 
+
+### Follow-up model comparison (exploratory)
+
+We evaluated 26 configurations of linear, random-forest, histogram gradient-boosting and blended rankers with selection on the same validation tasks only. The validation-selected blend reached AP **0.5253** (vs deployed logistic 0.2567), but fell to **0.2166** on held-out in-domain tasks (deployed 0.2218) and **0.1451** on PyTorch OOD (deployed 0.1608). HistGradientBoosting alone reached OOD AP 0.2037 but caught only 36 of 52 late failures at the 20% review budget, compared with 42 for logistic. Paired task-cluster intervals included zero. We retain the original transparent, low-compute logistic model; deterministic grading remains authoritative. The comparison is exploratory because the original holdout had already been inspected, not new confirmatory evidence.
+
+[Comparison report](research/comparison.md) · [Complete measured JSON](research/comparison_report.json) · [Reproduction script](research/compare_models.py)
+
 ## Research question
 
 Can replacing half of a seeded random test budget with mathematically motivated probes increase rejection of plausible incorrect implementations without rejecting known-correct implementations?
