@@ -27,6 +27,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path=='/':
                 self.send(200,(ROOT/'index.html').read_bytes(),'text/html; charset=utf-8')
+            elif u.path in ('/experiment-verifier','/experiment-verifier/'):
+                self.send(200,(ROOT/'experiment_verifier.html').read_bytes(),'text/html; charset=utf-8')
+            elif u.path=='/api/experiment-verifier':
+                # Analyze the saved, checksummed logs on demand. No training dependency imported.
+                from experiment_stats import load_report
+                self.send(200,load_report())
             elif u.path=='/healthz':
                 self.send(200,{'status':'ok','service':'TensorGrade','mode':'trusted-fixtures-only','version':'1.2'})
             elif u.path=='/api/benchmark':
