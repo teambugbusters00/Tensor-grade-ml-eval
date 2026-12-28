@@ -1,0 +1,674 @@
+{
+  "schema_version": "1.0",
+  "public_source": "https://www.tensortonic.com/changelog",
+  "release": "32",
+  "release_date": "2026-09-17",
+  "scope": "Independent reconstruction of a historical bug class; the changelog reports the affected exercises were fixed. Neither na\u00efve comparator is verified legacy TensorTonic code; no live vulnerability claim.",
+  "summary": {
+    "naive_abs": {
+      "valid_accepted": 4,
+      "valid_trials": 4,
+      "invalid_rejected": 10,
+      "invalid_trials": 12,
+      "invalid_accepted": 2
+    },
+    "naive_symmetric": {
+      "valid_accepted": 4,
+      "valid_trials": 4,
+      "invalid_rejected": 6,
+      "invalid_trials": 12,
+      "invalid_accepted": 6
+    },
+    "finite_aware": {
+      "valid_accepted": 4,
+      "valid_trials": 4,
+      "invalid_rejected": 12,
+      "invalid_trials": 12,
+      "invalid_accepted": 0
+    }
+  },
+  "fixtures": [
+    {
+      "task": "sample_variance",
+      "fixture": "correct",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        2.2291666666666665
+      ],
+      "should_accept": true,
+      "grades": {
+        "naive_abs": {
+          "accepted": true,
+          "reason": "no comparison exceeded tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": true,
+          "reason": "finite, shape-correct and within tolerance",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "sample_variance",
+      "fixture": "close_finite",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        2.2291666667666665
+      ],
+      "should_accept": true,
+      "grades": {
+        "naive_abs": {
+          "accepted": true,
+          "reason": "no comparison exceeded tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": true,
+          "reason": "finite, shape-correct and within tolerance",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "sample_variance",
+      "fixture": "nan",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        "NaN"
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": true,
+          "reason": "no comparison exceeded tolerance",
+          "decision_correct": false
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": false
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "non-finite result at component 0",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "sample_variance",
+      "fixture": "pos_inf",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        "+Infinity"
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": false
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "non-finite result at component 0",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "sample_variance",
+      "fixture": "neg_inf",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        "-Infinity"
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": false
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "non-finite result at component 0",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "sample_variance",
+      "fixture": "wrong_shape",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        2.2291666666666665,
+        0.0
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "sample_variance",
+      "fixture": "non_numeric",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        "not a number"
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "sample_variance",
+      "fixture": "finite_outside_tolerance",
+      "inputs": {
+        "x": [
+          1.0,
+          2.0,
+          3.0,
+          4.5
+        ]
+      },
+      "expected": [
+        2.2291666666666665
+      ],
+      "actual": [
+        3.2291666666666665
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "outside tolerance at component 0",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "correct",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        2.0,
+        3.0
+      ],
+      "should_accept": true,
+      "grades": {
+        "naive_abs": {
+          "accepted": true,
+          "reason": "no comparison exceeded tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": true,
+          "reason": "finite, shape-correct and within tolerance",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "close_finite",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        2.0000000001,
+        3.0000000001
+      ],
+      "should_accept": true,
+      "grades": {
+        "naive_abs": {
+          "accepted": true,
+          "reason": "no comparison exceeded tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": true,
+          "reason": "finite, shape-correct and within tolerance",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "nan",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        "NaN",
+        3.0
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": true,
+          "reason": "no comparison exceeded tolerance",
+          "decision_correct": false
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": false
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "non-finite result at component 0",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "pos_inf",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        "+Infinity",
+        3.0
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": false
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "non-finite result at component 0",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "neg_inf",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        "-Infinity",
+        3.0
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": true,
+          "reason": "no symmetric discrepancy exceeded tolerance",
+          "decision_correct": false
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "non-finite result at component 0",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "wrong_shape",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "non_numeric",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        "not a number",
+        3.0
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "shape/type mismatch",
+          "decision_correct": true
+        }
+      }
+    },
+    {
+      "task": "linear_regression_closed_form",
+      "fixture": "finite_outside_tolerance",
+      "inputs": {
+        "x": [
+          -1.0,
+          0.0,
+          1.0,
+          2.0
+        ],
+        "y": [
+          1.0,
+          3.0,
+          5.0,
+          7.0
+        ]
+      },
+      "expected": [
+        2.0,
+        3.0
+      ],
+      "actual": [
+        3.0,
+        3.0
+      ],
+      "should_accept": false,
+      "grades": {
+        "naive_abs": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "naive_symmetric": {
+          "accepted": false,
+          "reason": "outside tolerance",
+          "decision_correct": true
+        },
+        "finite_aware": {
+          "accepted": false,
+          "reason": "outside tolerance at component 0",
+          "decision_correct": true
+        }
+      }
+    }
+  ]
+}
