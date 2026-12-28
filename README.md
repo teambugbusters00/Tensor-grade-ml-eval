@@ -1,6 +1,10 @@
 # TensorGrade — ML Challenge Quality Gate
 
-**Independent AI/ML evaluation prototype** · CPU-only · no API keys · no external dependencies
+**Independent AI/ML evaluation prototype** · CPU-only · no API keys · standard-library serving
+
+## [Try the live application](https://tensorgrade-ml-eval.onrender.com)
+
+Hosted on Render free tier. A cold start may take a little time. [Check/wake the API](https://tensorgrade-ml-eval.onrender.com/healthz), then open the application. [Trained-model API](https://tensorgrade-ml-eval.onrender.com/api/risk-model).
 
 TensorGrade is a proposed author-side mutation audit for existing ML challenge graders. In a [public founder post](https://www.linkedin.com/posts/pratham-grover-428123147_we-give-all-our-users-free-gpus-to-run-kernels-activity-7487730236168523778-PeDW), Pratham Grover describes TensorTonic already using shape checks, invariants and seeded randomness, emphasizing the effort of authoring tests for individual problems. TensorGrade does **not** propose adding properties as though they were missing; it offers a reusable quality-audit experiment for test authors to quantify which realistic bug families their graders catch, then identify reproducible counterexamples. The illustrative fixed and random suites can accept plausible but incorrect algorithms. TensorGrade tests that weakness against an example contract-derived boundary/metamorphic suite at a matched **12 candidate invocation** budget. Each failing candidate produces a replayable counterexample and machine-readable binary and shaped rewards.
 
@@ -86,7 +90,7 @@ python tensorgrade.py --task softmax --seed 101
 python server.py
 ```
 
-Open http://localhost:8000. Production deployment URL will be added after hosting verification. Both the CLI and dashboard invoke the same tested Python engine. The service is deployable using `render.yaml`; Render's PORT environment variable is supported.
+Open http://localhost:8000. The verified production deployment is at [tensorgrade-ml-eval.onrender.com](https://tensorgrade-ml-eval.onrender.com). Both the CLI and dashboard invoke the same tested Python engine. The service is deployable using `render.yaml`; Render's PORT environment variable is supported.
 
 ## Research question
 
@@ -177,4 +181,4 @@ Collect de-identified real incorrect solutions or independent mutation operators
 - `evaluation.json`, `development.json`: complete actual run outputs with per-probe records.
 - `render.yaml`: free Render service blueprint configuration.
 
-AI assistance was used in implementation and documentation. All included challenge data and mutations are synthetic; no copied proprietary problem bank.
+AI assistance was used in implementation and documentation. The hand-authored challenge fixtures and mutation experiments are synthetic; the risk-feature CSVs contain numerical data derived from the public DSCodeBench execution pack. No proprietary TensorTonic problem bank or user submissions are included.
