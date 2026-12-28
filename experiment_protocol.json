@@ -1,0 +1,29 @@
+{
+  "schema": "tensorgrade.experiment.protocol.1",
+  "frozen_before_first_training": true,
+  "question": "Does the largest apparent improvement on discovery seeds persist when rerun on independent confirmation seeds?",
+  "statistics": "Pair policies/configurations by training seed; percentile bootstrap of mean paired differences (20000 resamples), exact two-sided sign-flip p-value under symmetric paired null. Training seeds are the inference units. Declare supported if 95% lower bound > practical margin, rejected if upper bound <= margin, otherwise inconclusive. Two comparisons are exploratory across tasks; no familywise claim.",
+  "rl": {
+    "environment": "CartPole-v1", "gymnasium": "1.1.1", "baseline": "REINFORCE", "candidate": "PPO",
+    "steps": 8192, "rollout": 512, "hidden": 24, "gamma": 0.99, "gae_lambda": 0.95,
+    "actor_lr": 0.003, "critic_lr": 0.002, "ppo_clip": 0.2, "ppo_epochs": 4, "minibatch": 64,
+    "reinforce_batch": 512, "entropy_coefficient": 0.01,
+    "discovery_seeds": [1201,1202,1203,1204,1205,1206],
+    "confirmation_seeds": [2201,2202,2203,2204,2205,2206,2207,2208,2209,2210],
+    "evaluation_episode_count": 20, "practical_margin": 10.0,
+    "evaluation": "Greedy actor, distinct eval reset seed stream, never in training; shared evaluation reset seeds within each algorithm pair, disjoint train/eval seed ranges; logged full per-episode returns. No target-based early stop or test tuning. Equal environment transition budgets, not equal SGD compute."
+  },
+  "digits": {
+    "dataset": "UCI Optical Recognition of Handwritten Digits",
+    "license": "CC BY 4.0", "doi": "10.24432/C50P49",
+    "split_seed": 9609, "validation_fraction": 0.2, "train_examples_per_epoch": 3058,
+    "baseline_lr": 0.001, "candidate_lr": 0.003, "hidden": 48, "epochs": 20,
+    "discovery_seeds": [1301,1302,1303,1304,1305,1306],
+    "confirmation_seeds": [2301,2302,2303,2304,2305,2306,2307,2308,2309,2310],
+    "practical_margin": 0.5,
+    "evaluation": "Discovery uses only stratified development validation subset of official training. Freeze candidate and budget before training. Confirmation uses official heldout-writer test, no reevaluation-driven tuning. Metrics are accuracy percentage points.",
+    "train_sha256": "e1b683cc211604fe8fd8c4417e6a69f31380e0c61d4af22e93cc21e9257ffedd",
+    "test_sha256": "6ebb3d2fee246a4e99363262ddf8a00a3c41bee6014c373ed9d9216ba7f651b8",
+    "archive_sha256": "0d7b054fea010270e9b3f06411c654c5e59547732ad626381980baffe0a23fb0"
+  }
+}
