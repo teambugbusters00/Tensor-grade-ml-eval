@@ -1,0 +1,361 @@
+{
+  "scope": "Exploratory follow-up: the existing holdout had already been inspected in the original study. New model choices and mixture weights were selected only on validation AP. No held-out results used to select a replacement. Models are for prioritization, never for grading.",
+  "dataset_rows": {
+    "train": 4484,
+    "validation": 686,
+    "test": 875,
+    "ood_test": 1336
+  },
+  "validation_ranking": [
+    {
+      "model": "0.25*hist_boost_l7_leaf40_lr0.05_it100+0.75*length-only",
+      "ap": 0.5252656288692334
+    },
+    {
+      "model": "0.5*hist_boost_l7_leaf40_lr0.05_it100+0.5*length-only",
+      "ap": 0.5134958813712532
+    },
+    {
+      "model": "0.75*hist_boost_l7_leaf40_lr0.05_it100+0.25*length-only",
+      "ap": 0.5016588172545989
+    },
+    {
+      "model": "hist_boost_l7_leaf40_lr0.05_it100",
+      "ap": 0.49567017073876884
+    },
+    {
+      "model": "0.75*hist_boost_l7_leaf40_lr0.05_it100+0.25*logistic_C0.01",
+      "ap": 0.4934862385112123
+    },
+    {
+      "model": "hist_boost_l7_leaf20_lr0.05_it100",
+      "ap": 0.4663032804951133
+    },
+    {
+      "model": "random_forest_d8_leaf10",
+      "ap": 0.4662041586242624
+    },
+    {
+      "model": "random_forest_d4_leaf10",
+      "ap": 0.4661137151253264
+    },
+    {
+      "model": "0.5*hist_boost_l7_leaf40_lr0.05_it100+0.5*logistic_C0.01",
+      "ap": 0.46362045978840966
+    },
+    {
+      "model": "random_forest_d8_leaf30",
+      "ap": 0.46209519247396535
+    },
+    {
+      "model": "hist_boost_l15_leaf40_lr0.03_it160",
+      "ap": 0.45877263059395884
+    },
+    {
+      "model": "hist_boost_l7_leaf60_lr0.03_it200",
+      "ap": 0.45523192096040377
+    },
+    {
+      "model": "random_forest_dNone_leaf30",
+      "ap": 0.45292675042010544
+    },
+    {
+      "model": "random_forest_d4_leaf30",
+      "ap": 0.45140054198954827
+    },
+    {
+      "model": "0.25*hist_boost_l7_leaf40_lr0.05_it100+0.75*logistic_C0.01",
+      "ap": 0.44383605580454305
+    },
+    {
+      "model": "hist_boost_l15_leaf20_lr0.05_it100",
+      "ap": 0.4420394315321599
+    },
+    {
+      "model": "random_forest_dNone_leaf10",
+      "ap": 0.44203358644367025
+    },
+    {
+      "model": "extra_trees_d4_leaf30",
+      "ap": 0.4370364848568111
+    },
+    {
+      "model": "extra_trees_dNone_leaf10",
+      "ap": 0.42967175592680845
+    },
+    {
+      "model": "extra_trees_d4_leaf10",
+      "ap": 0.42112607062572227
+    },
+    {
+      "model": "extra_trees_d8_leaf10",
+      "ap": 0.39656847819408647
+    },
+    {
+      "model": "extra_trees_d8_leaf30",
+      "ap": 0.3780176324120744
+    },
+    {
+      "model": "hist_boost_l31_leaf20_lr0.05_it120",
+      "ap": 0.35741399884499697
+    },
+    {
+      "model": "extra_trees_dNone_leaf30",
+      "ap": 0.33486067411572557
+    },
+    {
+      "model": "logistic_C0.01",
+      "ap": 0.256739577297628
+    },
+    {
+      "model": "length-only",
+      "ap": 0.22422342706867038
+    }
+  ],
+  "selected": "0.25*hist_boost_l7_leaf40_lr0.05_it100+0.75*length-only",
+  "results": {
+    "0.25*hist_boost_l7_leaf40_lr0.05_it100+0.75*length-only": {
+      "validation": {
+        "ap": 0.5252656288692334,
+        "roc": 0.9285047108512021,
+        "brier": 0.04493008235703015,
+        "top20": {
+          "budget": 138,
+          "caught": 33,
+          "total": 38,
+          "recall": 0.868421052631579
+        },
+        "threshold": 0.08557283806481832,
+        "tp": 33,
+        "fp": 106,
+        "fn": 5,
+        "tn": 542
+      },
+      "test": {
+        "ap": 0.21658239118269487,
+        "roc": 0.7850219733911264,
+        "brier": 0.08406429818951038,
+        "top20": {
+          "budget": 175,
+          "caught": 39,
+          "total": 84,
+          "recall": 0.4642857142857143
+        },
+        "threshold": 0.08557283806481832,
+        "tp": 43,
+        "fp": 172,
+        "fn": 41,
+        "tn": 619
+      },
+      "ood_test": {
+        "ap": 0.14507497923020482,
+        "roc": 0.787847471842799,
+        "brier": 0.036693559899667196,
+        "top20": {
+          "budget": 268,
+          "caught": 35,
+          "total": 52,
+          "recall": 0.6730769230769231
+        },
+        "threshold": 0.08557283806481832,
+        "tp": 36,
+        "fp": 238,
+        "fn": 16,
+        "tn": 1046
+      }
+    },
+    "logistic_C0.01": {
+      "validation": {
+        "ap": 0.256739577297628,
+        "roc": 0.8527452891487979,
+        "brier": 0.04945682699367318,
+        "top20": {
+          "budget": 138,
+          "caught": 30,
+          "total": 38,
+          "recall": 0.7894736842105263
+        },
+        "threshold": 0.15682104649771056,
+        "tp": 30,
+        "fp": 108,
+        "fn": 8,
+        "tn": 540
+      },
+      "test": {
+        "ap": 0.2218322713250873,
+        "roc": 0.7312172656673288,
+        "brier": 0.08318685588345934,
+        "top20": {
+          "budget": 175,
+          "caught": 30,
+          "total": 84,
+          "recall": 0.35714285714285715
+        },
+        "threshold": 0.15682104649771056,
+        "tp": 39,
+        "fp": 203,
+        "fn": 45,
+        "tn": 588
+      },
+      "ood_test": {
+        "ap": 0.16077341160024272,
+        "roc": 0.865998682003355,
+        "brier": 0.0413978319157569,
+        "top20": {
+          "budget": 268,
+          "caught": 42,
+          "total": 52,
+          "recall": 0.8076923076923077
+        },
+        "threshold": 0.15682104649771056,
+        "tp": 44,
+        "fp": 253,
+        "fn": 8,
+        "tn": 1031
+      }
+    },
+    "length-only": {
+      "validation": {
+        "ap": 0.22422342706867038,
+        "roc": 0.8472831384015596,
+        "brier": 0.050225885865553675,
+        "top20": {
+          "budget": 138,
+          "caught": 24,
+          "total": 38,
+          "recall": 0.631578947368421
+        },
+        "threshold": 0.08978517493299353,
+        "tp": 24,
+        "fp": 114,
+        "fn": 14,
+        "tn": 534
+      },
+      "test": {
+        "ap": 0.25132033398611925,
+        "roc": 0.796159171633255,
+        "brier": 0.08382368676651179,
+        "top20": {
+          "budget": 175,
+          "caught": 50,
+          "total": 84,
+          "recall": 0.5952380952380952
+        },
+        "threshold": 0.08978517493299353,
+        "tp": 68,
+        "fp": 169,
+        "fn": 16,
+        "tn": 622
+      },
+      "ood_test": {
+        "ap": 0.050716023376187545,
+        "roc": 0.5715986700215673,
+        "brier": 0.03851469737976553,
+        "top20": {
+          "budget": 268,
+          "caught": 10,
+          "total": 52,
+          "recall": 0.19230769230769232
+        },
+        "threshold": 0.08978517493299353,
+        "tp": 10,
+        "fp": 224,
+        "fn": 42,
+        "tn": 1060
+      }
+    },
+    "hist_boost_l7_leaf40_lr0.05_it100": {
+      "validation": {
+        "ap": 0.49567017073876884,
+        "roc": 0.8776193957115009,
+        "brier": 0.03751448387724948,
+        "top20": {
+          "budget": 138,
+          "caught": 32,
+          "total": 38,
+          "recall": 0.8421052631578947
+        },
+        "threshold": 0.07146783029970433,
+        "tp": 32,
+        "fp": 106,
+        "fn": 6,
+        "tn": 542
+      },
+      "test": {
+        "ap": 0.19466637560317337,
+        "roc": 0.7480735657094696,
+        "brier": 0.0900937473091575,
+        "top20": {
+          "budget": 175,
+          "caught": 33,
+          "total": 84,
+          "recall": 0.39285714285714285
+        },
+        "threshold": 0.07146783029970433,
+        "tp": 42,
+        "fp": 176,
+        "fn": 42,
+        "tn": 615
+      },
+      "ood_test": {
+        "ap": 0.20373740798928813,
+        "roc": 0.856113707165109,
+        "brier": 0.03414577794297272,
+        "top20": {
+          "budget": 268,
+          "caught": 36,
+          "total": 52,
+          "recall": 0.6923076923076923
+        },
+        "threshold": 0.07146783029970433,
+        "tp": 40,
+        "fp": 275,
+        "fn": 12,
+        "tn": 1009
+      }
+    }
+  },
+  "paired_task_bootstrap": {
+    "test": {
+      "logistic_C0.01": {
+        "task_groups": 64,
+        "valid_resamples": 1000,
+        "mean": -0.021164702198904345,
+        "percentile_95": [
+          -0.2669496107956881,
+          0.1369507149140605
+        ]
+      },
+      "length-only": {
+        "task_groups": 64,
+        "valid_resamples": 1000,
+        "mean": -0.053079818995458786,
+        "percentile_95": [
+          -0.2254789945962274,
+          0.04135788552337263
+        ]
+      }
+    },
+    "ood_test": {
+      "logistic_C0.01": {
+        "task_groups": 81,
+        "valid_resamples": 999,
+        "mean": -0.012696595680947298,
+        "percentile_95": [
+          -0.15391715392334807,
+          0.15954501290621495
+        ]
+      },
+      "length-only": {
+        "task_groups": 81,
+        "valid_resamples": 999,
+        "mean": 0.11234736180745257,
+        "percentile_95": [
+          -0.010452009092279772,
+          0.34288275050285355
+        ]
+      }
+    }
+  },
+  "recommendation": "Keep lightweight original logistic, because the validation-selected nonlinear ensemble did not improve held-out AP or PyTorch OOD recall. Results are exploratory and may not generalize to real platform traffic."
+}
