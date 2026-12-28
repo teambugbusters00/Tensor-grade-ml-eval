@@ -27,6 +27,8 @@ button:disabled {opacity:.65;cursor:wait}
 button,input,select {min-height:44px;border-radius:5px}
 button {padding:10px 16px;border:1px solid var(--green);background:var(--green);color:white;font-weight:700}
 button:hover:not(:disabled) {background:#084733}
+button.secondary {background:#fff;color:var(--green);border-color:#94b6a3}
+button.secondary:hover:not(:disabled) {background:var(--green-light)}
 select,input {min-width:0;padding:10px 12px;border:1px solid #aebfb5;background:#fff;color:var(--ink)}
 select {max-width:100%}
 .skip {position:absolute;top:-200px;left:14px;background:white;padding:12px;z-index:100}
@@ -230,6 +232,17 @@ pre {max-width:390px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf
       <div class="subsection"><h3>Held-out average precision</h3><p>Higher is better. Compare the trained model with simple length-only and prevalence baselines.</p><div id="riskcharts" class="comparison"></div><p id="risknote" class="note caution"></p></div>
       <div class="subsection"><h3>Exact evaluation counts</h3><div class="tablewrap" tabindex="0" aria-label="Risk model evaluation metrics"><table><thead><tr><th>Partition</th><th>Eligible / late fail</th><th>AP: model / length / prevalence</th><th>20% budget: model / length</th><th>Frozen threshold FN / FP</th></tr></thead><tbody id="riskrows"></tbody></table></div></div>
       <div class="subsection"><h3>Model scoring, live</h3><p>Five fixed held-out numeric feature records. Probabilities recomputed by the exported JSON weights.</p><div class="tablewrap" tabindex="0" aria-label="Held-out feature inference"><table><thead><tr><th>Task / source</th><th>Observed later failure</th><th>Risk probability</th></tr></thead><tbody id="risksamples"></tbody></table></div></div>
+      <div id="advanced-section" class="subsection" hidden>
+        <div class="section-mark">Experimental ranker comparison</div>
+        <h3 id="advancedtitle">Do nonlinear interactions improve prioritization?</h3>
+        <p>Additional fitted ranker evaluated on the same public feature cohorts and the same top-20% extra-test budget. The primary logistic ranker and deterministic grading remain unchanged.</p>
+        <div class="toolbar"><button id="advanced" class="secondary">Score advanced ranker</button><a class="download" href="/api/advanced-model" download="advanced-model-report.json">Download comparison report</a></div>
+        <p id="advancedstatus" role="status" class="status"></p>
+        <p id="advancednote" class="note caution"></p>
+        <div id="advancedcharts" class="comparison"></div>
+        <div class="tablewrap" tabindex="0" aria-label="Advanced and primary ranker comparison"><table><thead><tr><th>Partition</th><th>AP: advanced / logistic / length</th><th>20% catch: advanced / logistic / length</th><th>Advanced fixed-threshold FN / FP</th></tr></thead><tbody id="advancedrows"></tbody></table></div>
+        <div class="subsection"><h3>Live probability comparison</h3><p>The same held-out feature examples scored using the exported advanced model.</p><div class="tablewrap" tabindex="0" aria-label="Live advanced model inference"><table><thead><tr><th>Held-out example</th><th>Logistic probability</th><th>Advanced probability</th></tr></thead><tbody id="advancedsamples"></tbody></table></div></div>
+      </div>
     </div>
   </section>
 
@@ -238,7 +251,7 @@ pre {max-width:390px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf
       <p>TensorTonic’s <a href="https://www.tensortonic.com/changelog">Release 32, September 17, 2026</a> describes a resolved non-finite acceptance problem. These illustrative comparators reproduce the general numerical failure class using independent synthetic fixtures, not TensorTonic’s code or a current vulnerability.</p>
     </div>
     <div class="panelbody"><div class="toolbar"><button id="regression">Run regression lab</button><a class="download" href="/api/numerical-regression" download="numerical-regression.json">Download fixture report</a></div>
-      <p id="regstatus" class="status" role="status">Ready to run.</p><div id="regscores" class="grid"></div>
+      <p id="regstatus" class="status" role="status">Ready to run.</p><p id="regmeta" class="note" aria-live="polite">This is a fixed regression suite. Repeat runs execute the same fixtures; identical verdicts are expected.</p><div id="regscores" class="grid"></div>
       <div class="subsection"><h3>Fixture-by-fixture decisions</h3><p>Expand the expected output and exact input for any row. Red decisions are incorrect for the fixture.</p>
         <div class="tablewrap" tabindex="0" aria-label="Numerical regression fixture decisions"><table><thead><tr><th>Fixture</th><th>Actual output</th><th>Naïve difference</th><th>Naïve ratio</th><th>Finite-aware</th></tr></thead><tbody id="regrows"></tbody></table></div>
       </div>
@@ -247,9 +260,9 @@ pre {max-width:390px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf
 
   <section id="inspector" class="panel">
     <div class="panelhead"><div class="section-mark"><b>04</b> Counterexample inspector</div><h2>Replay a failed test.</h2>
-      <p>Execute trusted reference and mutation fixtures on the server. Failures include the exact replay seed, input and expected result. No arbitrary candidate code execution.</p>
+      <p>Execute trusted reference and mutation fixtures on the server. Failures include the exact replay seed, input and expected result. Use the same seed to reproduce a trial, or choose a new random seed to generate different cases. No arbitrary candidate code execution.</p>
     </div>
-    <div class="panelbody"><div class="toolbar"><label>ML contract<select id="task"><option value="softmax">Stable softmax</option><option value="layernorm">Layer normalization</option><option value="masked_attention">Masked attention</option></select></label><label>Seed<input id="seed" type="number" value="101" min="0" max="2147483647" step="1"></label><button id="trial">Run trial</button></div>
+    <div class="panelbody"><div class="toolbar"><label>ML contract<select id="task"><option value="softmax">Stable softmax</option><option value="layernorm">Layer normalization</option><option value="masked_attention">Masked attention</option></select></label><label>Seed<input id="seed" type="number" value="101" min="0" max="2147483647" step="1"></label><button id="trial">Run trial</button><button id="newseed" class="secondary">New random seed &amp; run</button></div>
       <p id="trialstatus" class="status" role="status">Ready to run.</p>
       <div class="tablewrap" tabindex="0" aria-label="Counterexample replay results"><table><thead><tr><th>Implementation</th><th>Fixed</th><th>Random</th><th>Property</th></tr></thead><tbody id="trials"></tbody></table></div>
     </div>
@@ -383,6 +396,36 @@ async function risk() {
     status('riskstatus','Model loaded · live inference completed','ok');
   });
 }
+async function advancedRisk() {
+  const panel=by('advanced-section'),button=by('advanced');
+  button.disabled=true;status('advancedstatus','Loading advanced model and scoring held-out features…');
+  try{
+    const response=await fetch('/api/advanced-model',{cache:'no-store'});
+    if(response.status===404){panel.hidden=true;return}
+    panel.hidden=false;
+    if(!response.ok)throw Error('Request failed ('+response.status+')');
+    const d=await response.json(),rows=by('advancedrows'),charts=by('advancedcharts'),samples=by('advancedsamples');
+    rows.replaceChildren();charts.replaceChildren();samples.replaceChildren();
+    for(const k of ['validation','test','ood_test']){
+      const a=d.metrics[k],p=d.primary_metrics[k],l=d.length_baseline_metrics[k];
+      rows.append(cells([partitionNames[k],[a.ap,p.ap,l.ap].map(x=>x.toFixed(3)).join(' / '),[a.top20,p.top20,l.top20].map(x=>count(x.caught,x.total)).join(' · '),count(a.fn,a.fp)]));
+      if(k!=='validation'){
+        const chart=node('div',undefined,'compare-card');chart.append(node('div',partitionNames[k]+' average precision','compare-title'));
+        for(const [label,value,style] of [['Advanced',a.ap,''],['Logistic',p.ap,'warn'],['Length-only',l.ap,'']]){
+          const row=node('div',undefined,'chartrow');row.append(node('div',label),bar(value,style),node('strong',value.toFixed(3)));chart.append(row);
+        }charts.append(chart);
+      }
+    }
+    for(const x of d.showcase_examples){
+      samples.append(cells([x.task_id||x.source_example_id,pct(x.primary_probability),pct(x.recomputed_probability)]));
+    }
+    const test=d.metrics.test.ap,primaryTest=d.primary_metrics.test.ap,ood=d.metrics.ood_test.ap,primaryOod=d.primary_metrics.ood_test.ap;
+    const trend=(value,baseline)=>value>baseline?'higher':value<baseline?'lower':'equal';
+    by('advancedtitle').textContent=d.model;
+    by('advancednote').textContent='Advanced AP is '+trend(test,primaryTest)+' than logistic on the held-out in-domain partition and '+trend(ood,primaryOod)+' on PyTorch OOD. '+d.warning+' This exploratory follow-up uses previously inspected holdouts, not a fresh confirmatory dataset.';
+    status('advancedstatus','Advanced model loaded · live inference completed · '+number(d.cohort_parity.total_rows)+' exported-inference parity checks','ok');
+  }catch(error){panel.hidden=false;status('advancedstatus',error.message,'error')}finally{button.disabled=false}
+}
 async function regression() {
   await run('regression','regstatus','Running numerical comparators…',async()=>{
     const d=await api('/api/numerical-regression');
@@ -402,12 +445,14 @@ async function regression() {
     }
     const x=d.summary.finite_aware;by('heroRegression').textContent=count(x.invalid_accepted,x.invalid_trials);
     status('regstatus',number(d.fixtures.length)+' fixtures evaluated · incorrect decisions shown in red','ok');
+    by('regmeta').textContent='Run '+d.run_id+' · completed '+d.completed_at_utc+' · '+Number(d.runtime_ms).toFixed(3)+' ms. Fixed regression suite; identical verdicts are expected on repeat.';
   });
 }
 async function trial() {
   const seed=Number(by('seed').value),task=by('task').value;
   if(by('seed').value===''||!Number.isInteger(seed)||seed<0||seed>2147483647){status('trialstatus','Enter a seed from 0 to 2147483647.','error');return}
-  await run('trial','trialstatus','Executing trusted candidate fixtures…',async()=>{
+  by('newseed').disabled=true;
+  try{await run('trial','trialstatus','Executing trusted candidate fixtures…',async()=>{
     const d=await api('/api/trial?task='+encodeURIComponent(task)+'&seed='+seed);
     const table=by('trials');table.replaceChildren();
     for(const row of d.rows){
@@ -420,18 +465,27 @@ async function trial() {
       });
       table.append(cells([name,...grades]));
     }
-    status('trialstatus','Trial complete · expand a failing probe to replay the input','ok');
-  });
+    status('trialstatus','Seed '+seed+' · trial complete · expand a failing probe to replay the input','ok');
+  });}finally{by('newseed').disabled=false}
+}
+function freshTrial() {
+  // A new bounded seed changes generated cases, while remaining replayable.
+  const previous=Number(by('seed').value);
+  const drawn=crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff;
+  by('seed').value=String(drawn===previous?(drawn+1)%2147483648:drawn);
+  return trial();
 }
 by('bench').addEventListener('click',benchmark);
 by('risk').addEventListener('click',risk);
+by('advanced').addEventListener('click',advancedRisk);
 by('regression').addEventListener('click',regression);
 by('trial').addEventListener('click',trial);
+by('newseed').addEventListener('click',freshTrial);
 for(const link of document.querySelectorAll('nav a'))link.addEventListener('click',()=>{
   document.querySelectorAll('nav a').forEach(a=>a.removeAttribute('aria-current'));
   link.setAttribute('aria-current','location');
 });
-health();benchmark();risk();regression();trial();
+health();benchmark();risk();advancedRisk();regression();trial();
 </script>
 </body>
 </html>
