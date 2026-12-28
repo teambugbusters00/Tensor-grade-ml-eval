@@ -2,6 +2,9 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
 from pathlib import Path
+from datetime import datetime, timezone
+from time import perf_counter_ns
+from uuid import uuid4
 import os, json
 from tensorgrade import TASKS,benchmark,single_task
 from numerical_regression import run_regression
@@ -34,8 +37,22 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200,data)
             elif u.path=='/api/risk-model':
                 self.send(200,risk_summary())
+            elif u.path=='/api/advanced-model':
+                # Optional advanced ranker; missing artifacts must not disrupt the primary model.
+                try:
+                    from advanced_model import advanced_summary
+                    result=advanced_summary()
+                except (ModuleNotFoundError, FileNotFoundError):
+                    self.send(404,{'error':'Advanced comparator not installed'})
+                else:
+                    self.send(200,result)
             elif u.path=='/api/numerical-regression':
-                self.send(200,run_regression())
+                # Deterministic fixtures run afresh on each request; expose actual execution metadata.
+                start=perf_counter_ns()
+                report=run_regression()
+                elapsed_ms=(perf_counter_ns()-start)/1_000_000
+                report.update(run_id=str(uuid4()),completed_at_utc=datetime.now(timezone.utc).isoformat(),runtime_ms=round(elapsed_ms,3))
+                self.send(200,report)
             elif u.path=='/api/trial':
                 task=params.get('task',['softmax'])[0]
                 seed=int(params.get('seed',['101'])[0])
