@@ -99,6 +99,19 @@ We evaluated 26 configurations of linear, random-forest, histogram gradient-boos
 
 [Comparison report](research/comparison.md) · [Complete measured JSON](research/comparison_report.json) · [Reproduction script](research/compare_models.py)
 
+
+## Experiment Verifier — [open the second research page](https://tensorgrade-ml-eval.onrender.com/experiment-verifier)
+
+A second independent experiment is motivated by [Pratham Grover's public research direction](https://in.linkedin.com/in/pratham-grover-428123147): verifying whether stochastic ML/RL improvements survive fresh training and evaluation seeds. This is not a reproduction of his paper or access to internal TensorTonic data.
+
+- **RL study:** PPO versus REINFORCE in official Gymnasium CartPole-v1. Equal 8,192 environment transitions per training run; six exploratory and ten fresh confirmation seeds per policy, 32 actual trainings, 262,144 total training transitions and 640 evaluation episodes. The largest exploratory paired improvement was +322.45 return despite an exploratory mean of −2.05. Fresh confirmation mean +159.755, descriptive paired 95% bootstrap interval [102.52, 223.86], protocol practical margin +10.
+- **Supervised study:** original UCI Optical Recognition of Handwritten Digits ([DOI](https://doi.org/10.24432/C50P49), CC BY 4.0) with the official writer-separated test set. Same 48-hidden MLP architecture and 20 epochs, comparing two learning rates (.001, .003), six exploratory and ten fresh confirmation seeds per configuration. 32 actual trainings, confirmation accuracy difference +1.029 percentage points; 95% paired interval [0.874, 1.185], practical margin +0.5 pp. The reported split is the official 3,823 training and 1,797 test examples.
+- **Verification:** server recomputes paired statistics from checksummed, measured local training logs. Fresh training seeds are distinct from discovery, and CartPole evaluation episodes use disjoint seed lists. The fixed protocol, raw 64 training runs, per-episode scores, actor weights, model checkpoints, official dataset attribution, and scripts are in the repo. No GPU training or GRPO is claimed. PPO is an appropriate sequential-control baseline; GRPO is not an automatic upgrade for this task.
+
+[Methodology and limitations](experiment_verifier.md) · [Frozen protocol](experiment_protocol.json) · [Raw training records](experiment_raw.json) · [Training script](experiment_train.py) · [UCI dataset attribution](experiment_data/README.md) · [Live analysis API](https://tensorgrade-ml-eval.onrender.com/api/experiment-verifier)
+
+The gradient-boosted risk ranker is also available as a labeled experiment, with dependency-free JSON inference parity on all 7,381 cohort rows. [Advanced model API](https://tensorgrade-ml-eval.onrender.com/api/advanced-model). The primary deterministic grading and original logistic baseline are unchanged. Repeated numerical regression runs show a unique server execution ID and measured runtime while preserving deterministic fixture verdicts.
+
 ## Research question
 
 Can replacing half of a seeded random test budget with mathematically motivated probes increase rejection of plausible incorrect implementations without rejecting known-correct implementations?
