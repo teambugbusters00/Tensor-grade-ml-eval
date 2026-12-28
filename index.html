@@ -1,54 +1,437 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TensorGrade · ML Challenge Quality Gate</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f3ee">
+<title>TensorGrade | ML challenge quality lab</title>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#e5e9f8;background:#090e1b;color-scheme:dark;--card:#131c2e;--muted:#a4afc8;--line:#2b3851;--accent:#a2e9b8;--purple:#b9a0ff}
-*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:30px 20px 60px}h1{font-size:clamp(35px,6vw,58px);letter-spacing:-.05em;line-height:1.02;margin:15px 0}h2{font-size:24px;margin-top:0}p{line-height:1.6;color:var(--muted)}.kicker{color:var(--accent);font-size:13px;font-weight:700; letter-spacing:.10em;text-transform:uppercase}.tag{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--accent)}header{display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{font-size:19px}section{margin:26px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.score{font-size:42px;letter-spacing:-.06em;margin:8px 0;font-weight:750;color:var(--accent)}.muted{color:var(--muted);font-size:14px}.bar{height:9px;border-radius:999px;background:#27334d;margin:14px 0;overflow:hidden}.bar span{height:100%;display:block;border-radius:999px;background:var(--accent)}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.controls label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px}.controls select,.controls input,button{padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:#0b1222;color:#edf0ff;font:inherit;min-height:46px}button{cursor:pointer;background:#aadfba;color:#092e1c;font-weight:750;border:0}button:disabled{opacity:.5;cursor:wait}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}.tablewrap{overflow:auto}.fail{color:#ffbaba}.pass{color:var(--accent)}a{color:var(--purple)}details{margin-top:8px}summary{cursor:pointer;color:var(--purple)}pre{background:#0b1222;border:1px solid var(--line);padding:12px;overflow:auto;border-radius:8px;white-space:pre-wrap;font-size:12px;word-break:break-word}#status{min-height:20px}footer{color:var(--muted);font-size:14px;line-height:1.7}code{color:var(--accent)}@media(max-width:620px){.grid{grid-template-columns:1fr}.score{font-size:34px}.card{padding:14px}header .tag{font-size:11px}th,td{padding:10px 8px}}
-</style></head><body><main>
-<header><strong>◈ TensorGrade</strong><span class="tag">Independent research prototype</span></header>
-<section><div class="kicker">Author-side evaluation infrastructure</div><h1>Catch the bugs<br>hidden by easy tests.</h1><p>Audit the coverage of existing ML challenge graders: identify which plausible wrong implementations survive, compare illustrative suites under a matched budget, and produce exact failure witnesses. <a href="https://www.linkedin.com/posts/pratham-grover-428123147_we-give-all-our-users-free-gpus-to-run-kernels-activity-7487730236168523778-PeDW">Founder context: TensorTonic already authors property-based tests.</a></p></section>
-<section class="card"><div class="kicker">Trained risk prioritization model · public execution dataset</div><h2>Which candidates deserve extra testing?</h2><p>Retrospective L2 logistic classifier trained on actual DSCodeBench-derived, 200-test execution outcomes. Target: a candidate that passes its first three tests but fails at least one remaining test. Static source counts only; no final correctness, text embeddings or code execution at inference. The model ranks risk, never decides correctness.</p><p><a href="https://github.com/ShuyinOuyang/DSCodeBench">Official author benchmark</a> · <a href="https://huggingface.co/datasets/Samsoup/DSCodeBench">Secondary execution dataset</a></p><div class="controls"><button id="risk">Load model and score held-out examples</button><a href="/api/risk-model" download="risk-model-report.json">Download report</a></div><p id="riskstatus" role="status">Ready.</p><div class="grid" id="riskcards"></div><p id="risknote"></p><div class="tablewrap"><table><thead><tr><th>Partition</th><th>Eligible / late fail</th><th>AP: model / length / prevalence</th><th>20% budget: model / length</th><th>Fixed-threshold FN / FP</th></tr></thead><tbody id="riskrows"></tbody></table></div><h2 style="margin-top:25px">Actual inference on five held-out feature records</h2><div class="tablewrap"><table><thead><tr><th>Source row</th><th>Observed late failure</th><th>Live probability</th></tr></thead><tbody id="risksamples"></tbody></table></div></section>
-<section class="card"><div class="kicker">Source-grounded regression reproduction</div><h2>How invalid NaN and infinity can pass a numerical grader</h2><p>TensorTonic's <a href="https://www.tensortonic.com/changelog">Release 32 (17 September 2026)</a> documents a fix to non-finite answer acceptance in statistics and regression exercises. These independent synthetic contracts and illustrative comparators reproduce the general failure class, not TensorTonic's actual code or a current vulnerability. Compare the outcome when explicit finite checks are present.</p><div class="controls"><button id="regression">Run historical regression lab</button><a href="/api/numerical-regression" download="numerical-regression.json">Download fixture report</a></div><p id="regstatus" role="status">Ready.</p><div class="grid" id="regscores"></div><div class="tablewrap"><table><thead><tr><th>Fixture</th><th>Actual</th><th>Naïve abs</th><th>Naïve symmetric</th><th>Finite-aware</th></tr></thead><tbody id="regrows"></tbody></table></div></section>
-<section class="card"><div class="controls"><label>Benchmark split<select id="split"><option value="evaluation">Evaluation families · 8 seeds</option><option value="dev">Development families · 3 seeds</option></select></label><button id="bench">Run benchmark</button><a id="download" href="/api/benchmark?split=evaluation&full=1" download="tensorgrade-report.json">Download raw JSON</a></div><p id="status" role="status">Ready.</p>
-<div id="scores" class="grid" aria-live="polite"></div><p id="summary"></p><div class="tablewrap"><table><thead><tr><th>ML task</th><th>Fixed</th><th>Random</th><th>Property-enhanced</th></tr></thead><tbody id="tasks"></tbody></table></div><h2 style="margin-top:28px">Paired mutation families</h2><p id="pairsummary"></p><div class="tablewrap"><table><thead><tr><th>Family</th><th>Random rejected</th><th>Property rejected</th><th>Delta</th></tr></thead><tbody id="families"></tbody></table></div></section>
-<section class="card"><h2>Inspect a counterexample</h2><p>Run trusted reference and mutant implementations on the server. Each failure includes an exact replay seed, input and expected result. No arbitrary code execution.</p><div class="controls"><label>Task<select id="task"><option value="softmax">Stable softmax</option><option value="layernorm">Layer normalization</option><option value="masked_attention">Masked attention</option></select></label><label>Seed<input id="seed" type="number" value="101" min="0" max="2147483647"></label><button id="trial">Run trial</button></div><p id="trialstatus" role="status"></p><div class="tablewrap"><table><thead><tr><th>Implementation</th><th>Fixed</th><th>Random</th><th>Property</th></tr></thead><tbody id="trials"></tbody></table></div></section>
-<footer><strong>Research scope:</strong> synthetic, hand-authored mutation families across three operations; not a benchmark of TensorTonic, its internal property graders, proprietary data, GPU execution or real learners. These evaluation families and seeds are distinct from development but are not independently blinded. Scores are mutation-trial counts, correlated across seeds and not population accuracy. No uploaded code or paid API.</footer>
-</main><script>
-const by=x=>document.getElementById(x), label={fixed:'Fixed examples',random:'Seeded random',property:'Property + random'};
-const el=(tag,text,cls)=>{let e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
-async function api(url){const r=await fetch(url);if(!r.ok)throw Error('Request failed ('+r.status+')');return r.json()}
-async function bench(){
- const s=by('split').value;by('bench').disabled=true;by('status').textContent='Computing seeded evaluations…';
- try{const data=await api('/api/benchmark?split='+s);by('scores').replaceChildren();by('tasks').replaceChildren();by('families').replaceChildren();
- for(const name of ['fixed','random','property']){const x=data.stats[name], c=el('article',undefined,'card'), bar=el('div',undefined,'bar'), fill=el('span');fill.style.width=100*x.mutation_score+'%';bar.append(fill);c.append(el('div',label[name],'muted'),el('div',(100*x.mutation_score).toFixed(1)+'%','score'),bar,el('div',x.mutant_killed+'/'+x.mutant_trials+' mutant trials rejected'),el('p',x.correct_accepted+'/'+x.correct_trials+' reference trials accepted · '+x.candidate_invocations+' total candidate calls','muted'));by('scores').append(c);}
- for(const [task,results] of Object.entries(data.by_task)){const tr=el('tr');tr.append(el('td',task.replaceAll('_',' ')));for(const k of ['fixed','random','property'])tr.append(el('td',results[k].killed+'/'+results[k].trials));by('tasks').append(tr)}
- const clusters=data.family_cluster_summary;by('pairsummary').textContent=clusters.improved+'/'+clusters.count+' improved; '+clusters.unchanged+' unchanged; '+clusters.regressed+' regressed. Descriptive family-cluster bootstrap interval: '+(100*clusters.descriptive_bootstrap_95[0]).toFixed(1)+' to '+(100*clusters.descriptive_bootstrap_95[1]).toFixed(1)+' pp; not an external generalization claim.';
- for(const f of data.family_pairs){const tr=el('tr');tr.append(el('td',f.task.replaceAll('_',' ')+' / '+f.variant.replaceAll('_',' ')),el('td',f.kills.random+'/'+f.seeds),el('td',f.kills.property+'/'+f.seeds),el('td',(f.paired_delta>0?'+':'')+(100*f.paired_delta).toFixed(0)+' pp',f.paired_delta>0?'pass':undefined));by('families').append(tr)}
- by('summary').textContent='Seeds: '+data.seeds.join(', ')+'. Random and property suites each use '+data.budget+' calls per implementation. Fixed uses three examples (not a matched budget). All metrics computed by the live engine.';
- by('download').href='/api/benchmark?split='+s+'&full=1';by('status').textContent='Benchmark complete.';}catch(e){by('status').textContent=e.message}finally{by('bench').disabled=false}}
-async function trial(){
- const task=by('task').value,seed=Number(by('seed').value);if(!Number.isInteger(seed)||seed<0||seed>2147483647){by('trialstatus').textContent='Enter a valid integer seed.';return}
- by('trial').disabled=true;by('trialstatus').textContent='Executing candidate fixtures…';
- try{const data=await api('/api/trial?task='+task+'&seed='+seed);by('trials').replaceChildren();for(const row of data.rows){const tr=el('tr');const name=el('td',row.variant.replaceAll('_',' '));name.append(el('div',row.split,'muted'));tr.append(name);for(const k of ['fixed','random','property']){const score=row.scores[k],td=el('td');td.append(el('strong',score.passed+'/'+score.total+' · '+(score.accepted?'pass':'reject'),score.accepted?'pass':'fail'));if(score.first_failure){const d=el('details');d.append(el('summary',score.first_failure.name),el('pre',JSON.stringify({reason:score.first_failure.reason,inputs:score.first_failure.inputs,expected:score.first_failure.expected,seed:score.seed},null,2)));td.append(d)}tr.append(td)}by('trials').append(tr)}by('trialstatus').textContent='Trial complete. Expand any failing probe to replay the case.'}
- catch(e){by('trialstatus').textContent=e.message}finally{by('trial').disabled=false}}
-async function regression(){
- by('regression').disabled=true;by('regstatus').textContent='Running numerical comparators…';
- try{const d=await api('/api/numerical-regression');by('regscores').replaceChildren();by('regrows').replaceChildren();
- const names={naive_abs:'Naïve absolute difference',naive_symmetric:'Naïve symmetric ratio',finite_aware:'Finite-aware gate'};
- for(const k of Object.keys(names)){const x=d.summary[k],c=el('article',undefined,'card');c.append(el('div',names[k],'muted'),el('div',x.invalid_accepted+'/'+x.invalid_trials,'score'),el('div','invalid fixtures falsely accepted',x.invalid_accepted?'fail':'pass'),el('p',x.valid_accepted+'/'+x.valid_trials+' valid fixtures accepted','muted'));by('regscores').append(c)}
- for(const f of d.fixtures){const tr=el('tr');const name=el('td',f.fixture.replaceAll('_',' '));name.append(el('div',f.task.replaceAll('_',' '),'muted'));const act=el('td',JSON.stringify(f.actual));const detail=el('details');detail.append(el('summary','Expected & input'),el('pre',JSON.stringify({inputs:f.inputs,expected:f.expected},null,2)));act.append(detail);tr.append(name,act);
- for(const k of Object.keys(names)){const g=f.grades[k],td=el('td');td.append(el('strong',g.accepted?'Accept':'Reject',g.decision_correct?'pass':'fail'));td.append(el('div',g.reason,'muted'));tr.append(td)}by('regrows').append(tr)}
- by('regstatus').textContent=d.fixtures.length+' fixtures evaluated using three trusted comparators. Invalid false accepts shown in red.';
- }catch(e){by('regstatus').textContent=e.message}finally{by('regression').disabled=false}}
- // The API loads exported logistic weights and recomputes scores for held-out numeric features.
-async function loadRisk(){
- by('risk').disabled=true;by('riskstatus').textContent='Loading trained weights and scoring held-out fixtures…';
- try{const d=await api('/api/risk-model');by('riskcards').replaceChildren();by('riskrows').replaceChildren();by('risksamples').replaceChildren();
- for(const name of ['train','test','ood_test']){const m=d.metrics[name],c=el('article',undefined,'card');c.append(el('div',name==='ood_test'?'PyTorch OOD':name,'muted'),el('div',m.samples.toLocaleString(),'score'),el('div',m.late_failures+' real late failures'),el('p','Average precision '+m.model.average_precision.toFixed(3)+' vs prevalence '+m.base_rate.toFixed(3),'muted'));by('riskcards').append(c)}
- for(const name of ['train','validation','test','ood_test']){const m=d.metrics[name],tr=el('tr');tr.append(el('td',name),el('td',m.samples+' / '+m.late_failures),el('td',[m.model.average_precision,m.length_baseline.average_precision,m.base_rate].map(x=>x.toFixed(3)).join(' / ')),el('td',m.model_top20.late_failures_caught+'/'+m.late_failures+' / '+m.length_baseline.top20.late_failures_caught+'/'+m.late_failures),el('td',m.model.fn+' / '+m.model.fp));by('riskrows').append(tr)}
- for(const x of d.showcase_examples){const tr=el('tr');tr.append(el('td',x.task_id),el('td',x.label?'Yes':'No'),el('td',(100*x.recomputed_probability).toFixed(2)+'%'));by('risksamples').append(tr)}
- by('risknote').textContent='Honest result: the length-only baseline outperforms the full-feature model on the in-domain holdout. The full-feature model performs better on held-out PyTorch. No universal superiority or safety guarantee. Threshold fixed on validation.';
- by('riskstatus').textContent='Model loaded and live JSON-weight inference verified.';}catch(e){by('riskstatus').textContent=e.message}finally{by('risk').disabled=false}}
-by('risk').onclick=loadRisk;loadRisk();
-by('regression').onclick=regression;by('bench').onclick=bench;by('trial').onclick=trial;regression();bench();trial();
-</script></body></html>
+:root {
+  color-scheme: light;
+  --ink:#152420; --muted:#52645d; --paper:#f4f3ee; --white:#fff;
+  --line:#d4dcd6; --green:#0d6045; --green-light:#dbece3;
+  --dark:#183329; --amber:#875011; --amber-light:#f7ecd8; --red:#9e322d;
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {margin:0;color:var(--ink);background:var(--paper)}
+a {color:var(--green);text-underline-offset:3px}
+a:hover {text-decoration-thickness:2px}
+button,input,select {font:inherit}
+button,a,input,select,summary,[tabindex]:focus-visible {outline-offset:4px}
+:focus-visible {outline:3px solid #a65b17}
+button {cursor:pointer}
+button:disabled {opacity:.65;cursor:wait}
+button,input,select {min-height:44px;border-radius:5px}
+button {padding:10px 16px;border:1px solid var(--green);background:var(--green);color:white;font-weight:700}
+button:hover:not(:disabled) {background:#084733}
+select,input {min-width:0;padding:10px 12px;border:1px solid #aebfb5;background:#fff;color:var(--ink)}
+select {max-width:100%}
+.skip {position:absolute;top:-200px;left:14px;background:white;padding:12px;z-index:100}
+.skip:focus {top:12px}
+.shell {display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1600px;margin:auto}
+.sidebar {position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;padding:28px 22px;border-right:1px solid var(--line);background:#ebece6}
+.brand {display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:800;font-size:22px;letter-spacing:-.06em}
+.mark {display:grid;grid-template-columns:repeat(2,8px);grid-template-rows:repeat(2,8px);gap:3px;align-items:center;padding:8px;background:var(--green);border-radius:5px}
+.mark i {display:block;background:#f2f9f5;width:8px;height:8px}
+.mark i:nth-child(2) {border-radius:50%}
+.brandcaption {margin:10px 0 35px;font-size:12px;line-height:1.5;color:var(--muted)}
+.navlabel,.eyebrow {font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--muted)}
+nav {display:grid;gap:5px;margin:12px 0 0}
+nav a {min-height:42px;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:5px;text-decoration:none;color:#34473f;font-size:14px;font-weight:650}
+nav a:hover,nav a[aria-current="location"] {background:var(--green-light);color:var(--green)}
+nav a span {font-size:12px;font-variant-numeric:tabular-nums;color:#677a70}
+.sidefoot {margin-top:auto;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
+.pulse {width:8px;height:8px;border-radius:50%;background:#b38d37;display:inline-block;margin-right:6px}
+.pulse.live {background:#178359}.pulse.offline {background:#a33f33}
+main {min-width:0;width:100%;max-width:1280px;margin:auto;padding:32px 38px 55px}
+.topline {display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.tag {display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);font-size:12px;font-weight:700;padding:7px 10px;border-radius:4px;background:white}
+.hero {background:var(--dark);color:white;padding:36px 36px 28px;position:relative;overflow:hidden;border-radius:8px}
+.hero .eyebrow {color:#b2d1c1}
+h1 {font-size:clamp(40px,6vw,72px);font-weight:760;line-height:.99;letter-spacing:-.07em;margin:16px 0;max-width:880px}
+.hero p {font-size:17px;max-width:720px;color:#d5e4db;line-height:1.65;margin:14px 0 20px}
+.hero a {color:#c3e5d3}
+.hero-top {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.hero-badge {display:none}
+.hero-metrics {border-top:1px solid #587164;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:24px;margin-top:24px;gap:18px}
+.hero-metric + .hero-metric {border-left:1px solid #587164;padding-left:20px}
+.hero-metric .n {font-size:clamp(28px,4vw,44px);letter-spacing:-.05em;font-weight:800;font-variant-numeric:tabular-nums;color:#d6f2dd;line-height:1.15}
+.hero-metric .label {color:#d8e7de;font-size:13px;margin-top:6px;line-height:1.5}
+section {scroll-margin-top:24px}
+.panel {margin-top:28px;border:1px solid var(--line);background:var(--white);border-radius:8px;overflow:hidden}
+.panelhead {padding:26px 26px 22px;border-bottom:1px solid var(--line)}
+.section-mark {display:flex;align-items:center;gap:9px;color:var(--green);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em}
+.section-mark b {border:1px solid #b2cbbd;padding:3px 6px;font-size:11px;border-radius:3px}
+h2 {font-size:clamp(25px,3vw,35px);line-height:1.12;letter-spacing:-.045em;margin:14px 0 10px}
+h3 {font-size:19px;letter-spacing:-.025em;margin:0 0 10px}
+p {color:var(--muted);line-height:1.65;margin:10px 0;max-width:84ch}
+.source-links {font-size:14px;display:flex;gap:10px 16px;flex-wrap:wrap}
+.panelbody {padding:22px 26px 26px}
+.toolbar {display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.toolbar label {display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:12px;color:var(--muted)}
+.toolbar .download {min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:650}
+.status {min-height:24px;font-size:13px;font-weight:650;color:var(--muted);margin:10px 0}
+.status[data-state="ok"] {color:var(--green)}
+.status[data-state="error"] {color:var(--red)}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric {border:1px solid var(--line);border-radius:6px;background:#f9faf8;padding:17px;min-width:0}
+.metric.highlight {background:#e9f2ed;border-color:#94b6a3}
+.metric .metric-title {font-size:13px;font-weight:750;color:#3b5345}
+.metric .score {font-variant-numeric:tabular-nums;font-size:clamp(31px,4vw,42px);letter-spacing:-.06em;font-weight:800;line-height:1.15;margin:9px 0 5px}
+.metric small {display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:8px}
+.metric p {font-size:13px;margin:4px 0;line-height:1.45}
+.bar {height:10px;overflow:hidden;background:#e0e6df;border-radius:2px;margin:12px 0}
+.bar span {height:100%;display:block;background:#527c68;border-radius:2px}
+.highlight .bar span {background:var(--green)}
+.bar .warn {background:#a9641d}
+.bar .bad {background:var(--red)}
+.comparison {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:16px 0}
+.compare-card {border:1px solid var(--line);border-radius:6px;background:#fff;padding:16px}
+.compare-title {font-size:13px;font-weight:800;margin-bottom:16px}
+.chartrow {display:grid;grid-template-columns:88px minmax(0,1fr) 50px;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:7px 0}
+.chartrow .bar {margin:0;height:14px}
+.chartrow strong {text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.note {background:#f1f5f1;border-left:3px solid #93b2a1;padding:11px 14px;font-size:13px;line-height:1.6;color:#3f5849;margin-top:15px;max-width:none}
+.caution {background:#fbf4e6;border-left-color:#b88c46;color:#6c4818}
+.subsection {margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.tablewrap {overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:5px}
+table {width:100%;border-collapse:collapse;white-space:normal;font-size:13px;min-width:540px}
+th,td {padding:12px 13px;border-bottom:1px solid #e4e9e3;vertical-align:top;text-align:left;line-height:1.45}
+th {background:#f0f3ef;font-size:12px;font-weight:800;color:#42564b;white-space:normal}
+tr:last-child td {border-bottom:0}
+tbody tr:hover {background:#f7faf6}
+td:first-child {font-weight:650;color:var(--ink)}
+td .muted {font-size:12px;color:var(--muted);font-weight:400;margin-top:4px}
+td code {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+.chip {display:inline-flex;align-items:center;padding:3px 7px;border-radius:3px;white-space:nowrap;font-size:12px;font-weight:750}
+.pass {color:var(--green);background:#e1efe6}
+.fail {color:var(--red);background:#fae8e3}
+.neutral {color:var(--muted);background:#e9ede8}
+details {margin:8px 0 0}
+summary {color:var(--green);font-size:12px;cursor:pointer;min-height:30px}
+pre {max-width:390px;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2ee;padding:13px;border-radius:4px;border:1px solid var(--line);font-size:12px;line-height:1.45;color:#203a2c;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+#seed {width:150px}
+.method {display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.method p {font-size:14px}
+.method h3 {margin:0 0 5px}
+.footer {border-top:1px solid var(--line);padding-top:22px;margin-top:34px;color:var(--muted);font-size:13px;line-height:1.65}
+@media(max-width:1050px) {
+  .shell {grid-template-columns:205px minmax(0,1fr)}
+  .sidebar {padding:22px 14px}
+  main {padding:24px}
+  .hero {padding:28px}
+  .panelhead,.panelbody {padding:20px}
+}
+@media(max-width:780px) {
+  .shell {display:block}
+  .sidebar {position:sticky;top:0;height:auto;z-index:10;padding:11px 16px 0;border-right:0;border-bottom:1px solid var(--line)}
+  .brand {font-size:20px}
+  .mark {padding:6px}
+  .brandcaption,.navlabel,.sidefoot {display:none}
+  nav {display:flex;white-space:nowrap;overflow:auto;gap:4px;margin:7px -6px 0;padding:0 6px 7px}
+  nav a {min-height:38px;font-size:13px;gap:6px;padding:8px 9px}
+  nav a span {font-size:11px}
+  section {scroll-margin-top:104px}
+  main {padding:18px 16px 40px}
+  .topline {margin:3px 0 12px}
+  .hero {padding:26px 22px}
+  .hero-metrics {gap:10px}
+  .hero-metric + .hero-metric {padding-left:10px}
+  .hero-metric .label {font-size:12px}
+  .panel {margin-top:18px}
+  .panelhead,.panelbody {padding:19px 17px}
+  .grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .metric {padding:11px}
+  .metric .metric-title {font-size:12px}
+  .metric .score {font-size:28px}
+  .metric p,.metric small {font-size:12px}
+}
+@media(max-width:480px) {
+  .hero p {font-size:15px}
+  .hero {padding:22px 17px}
+  h1 {font-size:40px}
+  .hero-metric .n {font-size:25px}
+  .hero-metric .label {font-size:11px}
+  .grid {grid-template-columns:1fr}
+  .metric {display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;padding:13px}
+  .metric .score {grid-column:2;grid-row:1/3;font-size:31px;margin:0}
+  .metric .bar {grid-column:1/-1;margin:6px 0;grid-row:3}
+  .metric p {margin:0;grid-column:1}
+  .metric small {grid-column:1/-1;margin:0}
+  .comparison,.method {grid-template-columns:1fr}
+  .toolbar label {flex:1 0 100%}
+  .toolbar button {flex:1}
+  .toolbar .download {font-size:13px}
+  .panelhead,.panelbody {padding:16px 13px}
+  .chartrow {grid-template-columns:85px minmax(0,1fr) 45px}
+}
+@media(prefers-reduced-motion:reduce) {html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a href="#content" class="skip">Skip to research results</a>
+<div class="shell">
+<aside class="sidebar">
+  <a href="#overview" class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>TensorGrade</a>
+  <div class="brandcaption">ML challenge quality lab<br>Independent research prototype</div>
+  <div class="navlabel">Research workspace</div>
+  <nav aria-label="Research sections">
+    <a href="#overview" aria-current="location"><span>00</span>Overview</a>
+    <a href="#mutation"><span>01</span>Mutation audit</a>
+    <a href="#risk-lab"><span>02</span>Risk model</a>
+    <a href="#regression-lab"><span>03</span>Numerical checks</a>
+    <a href="#inspector"><span>04</span>Counterexample</a>
+    <a href="#method"><span>05</span>Scope & sources</a>
+  </nav>
+  <div class="sidefoot"><div><span id="healthdot" class="pulse"></span><span id="health">Checking engine</span></div><div>CPU research · no uploaded code</div></div>
+</aside>
+<main id="content">
+  <section id="overview">
+    <div class="topline"><div class="eyebrow">Evaluation infrastructure / experiment workspace</div><div class="tag">Independent · not a TensorTonic integration</div></div>
+    <div class="hero">
+      <div class="eyebrow">Test quality, not just candidate quality.</div>
+      <h1>Find what the grader misses.</h1>
+      <p>A mutation testing lab and trained risk ranker for ML exercise authors. Measure which wrong implementations survive, inspect the numerical edge cases, and decide where extra tests are worth the budget.</p>
+      <a href="https://www.linkedin.com/posts/pratham-grover-428123147_we-give-all-our-users-free-gpus-to-run-kernels-activity-7487730236168523778-PeDW">Why this authoring workflow matters</a>
+      <div class="hero-metrics" aria-live="polite">
+        <div class="hero-metric"><div id="heroCandidates" class="n">–</div><div class="label">Public execution records</div></div>
+        <div class="hero-metric"><div id="heroMutation" class="n">–</div><div class="label">Property-suite mutant rejection</div></div>
+        <div class="hero-metric"><div id="heroRegression" class="n">–</div><div class="label">Invalid numerical fixtures accepted by finite-aware gate</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mutation" class="panel">
+    <div class="panelhead"><div class="section-mark"><b>01</b> Deterministic mutation audit</div><h2>Compare test-suite coverage.</h2>
+      <p>Three ML contracts, seeded mutation families, exact failure witnesses. Random and property-enhanced suites use the same candidate-call budget; fixed examples are a descriptive lower-budget baseline.</p>
+    </div>
+    <div class="panelbody">
+      <div class="toolbar"><label>Benchmark split<select id="split"><option value="evaluation">Evaluation families · 8 seeds</option><option value="dev">Development families · 3 seeds</option></select></label><button id="bench">Run benchmark</button><a class="download" id="download" href="/api/benchmark?split=evaluation&amp;full=1" download="tensorgrade-report.json">Download raw JSON</a></div>
+      <p id="status" role="status" class="status">Ready to run.</p>
+      <div id="scores" class="grid" aria-live="polite"></div>
+      <p id="summary" class="note"></p>
+      <div class="subsection"><h3>Detection by ML contract</h3><div class="tablewrap" tabindex="0" aria-label="Mutation detection by ML task"><table><thead><tr><th>ML task</th><th>Fixed</th><th>Random</th><th>Property-enhanced</th></tr></thead><tbody id="tasks"></tbody></table></div></div>
+      <div class="subsection"><h3>Paired bug-family comparison</h3><p id="pairsummary"></p><div class="tablewrap" tabindex="0" aria-label="Paired mutation families"><table><thead><tr><th>Bug family</th><th>Random rejected</th><th>Property rejected</th><th>Delta</th></tr></thead><tbody id="families"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section id="risk-lab" class="panel">
+    <div class="panelhead"><div class="section-mark"><b>02</b> Trained risk ranker</div><h2>Which candidates deserve extra testing?</h2>
+      <p>L2 logistic regression trained on real DSCodeBench-derived 200-test outcomes. Static code counts rank a candidate that passed its first three recorded tests by risk of a subsequent failure. Deterministic grading remains authoritative.</p>
+      <div class="source-links"><a href="https://github.com/ShuyinOuyang/DSCodeBench">Original benchmark</a><a href="https://huggingface.co/datasets/Samsoup/DSCodeBench">Secondary execution dataset</a></div>
+    </div>
+    <div class="panelbody">
+      <div class="toolbar"><button id="risk">Load model &amp; score examples</button><a class="download" href="/api/risk-model" download="risk-model-report.json">Download model report</a></div>
+      <p id="riskstatus" role="status" class="status">Ready to load.</p>
+      <div id="riskcards" class="grid"></div>
+      <div class="subsection"><h3>Held-out average precision</h3><p>Higher is better. Compare the trained model with simple length-only and prevalence baselines.</p><div id="riskcharts" class="comparison"></div><p id="risknote" class="note caution"></p></div>
+      <div class="subsection"><h3>Exact evaluation counts</h3><div class="tablewrap" tabindex="0" aria-label="Risk model evaluation metrics"><table><thead><tr><th>Partition</th><th>Eligible / late fail</th><th>AP: model / length / prevalence</th><th>20% budget: model / length</th><th>Frozen threshold FN / FP</th></tr></thead><tbody id="riskrows"></tbody></table></div></div>
+      <div class="subsection"><h3>Model scoring, live</h3><p>Five fixed held-out numeric feature records. Probabilities recomputed by the exported JSON weights.</p><div class="tablewrap" tabindex="0" aria-label="Held-out feature inference"><table><thead><tr><th>Task / source</th><th>Observed later failure</th><th>Risk probability</th></tr></thead><tbody id="risksamples"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section id="regression-lab" class="panel">
+    <div class="panelhead"><div class="section-mark"><b>03</b> Historical regression reproduction</div><h2>When NaN defeats a comparison.</h2>
+      <p>TensorTonic’s <a href="https://www.tensortonic.com/changelog">Release 32, September 17, 2026</a> describes a resolved non-finite acceptance problem. These illustrative comparators reproduce the general numerical failure class using independent synthetic fixtures, not TensorTonic’s code or a current vulnerability.</p>
+    </div>
+    <div class="panelbody"><div class="toolbar"><button id="regression">Run regression lab</button><a class="download" href="/api/numerical-regression" download="numerical-regression.json">Download fixture report</a></div>
+      <p id="regstatus" class="status" role="status">Ready to run.</p><div id="regscores" class="grid"></div>
+      <div class="subsection"><h3>Fixture-by-fixture decisions</h3><p>Expand the expected output and exact input for any row. Red decisions are incorrect for the fixture.</p>
+        <div class="tablewrap" tabindex="0" aria-label="Numerical regression fixture decisions"><table><thead><tr><th>Fixture</th><th>Actual output</th><th>Naïve difference</th><th>Naïve ratio</th><th>Finite-aware</th></tr></thead><tbody id="regrows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="inspector" class="panel">
+    <div class="panelhead"><div class="section-mark"><b>04</b> Counterexample inspector</div><h2>Replay a failed test.</h2>
+      <p>Execute trusted reference and mutation fixtures on the server. Failures include the exact replay seed, input and expected result. No arbitrary candidate code execution.</p>
+    </div>
+    <div class="panelbody"><div class="toolbar"><label>ML contract<select id="task"><option value="softmax">Stable softmax</option><option value="layernorm">Layer normalization</option><option value="masked_attention">Masked attention</option></select></label><label>Seed<input id="seed" type="number" value="101" min="0" max="2147483647" step="1"></label><button id="trial">Run trial</button></div>
+      <p id="trialstatus" class="status" role="status">Ready to run.</p>
+      <div class="tablewrap" tabindex="0" aria-label="Counterexample replay results"><table><thead><tr><th>Implementation</th><th>Fixed</th><th>Random</th><th>Property</th></tr></thead><tbody id="trials"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="method" class="panel">
+    <div class="panelhead"><div class="section-mark"><b>05</b> Research boundaries</div><h2>What these results establish.</h2></div>
+    <div class="panelbody method">
+      <div><h3>Independent author-side audit</h3><p>Hand-authored mutation families and numerical fixtures are synthetic. Evaluation seeds and families are distinct from development but not independently blinded. Correlated mutation trials are not population accuracy.</p></div>
+      <div><h3>Real execution-label model</h3><p>DSCodeBench-derived records are public model-generated candidate execution outcomes, not TensorTonic telemetry or real learner submissions. The model ranks risk; it cannot grant acceptance.</p></div>
+      <div><h3>Source-grounded motivation</h3><p><a href="https://www.linkedin.com/posts/pratham-grover-428123147_we-give-all-our-users-free-gpus-to-run-kernels-activity-7487730236168523778-PeDW">Founder on existing property tests</a>; <a href="https://www.tensortonic.com/changelog">historical resolved numerical issue</a>. No assertion that these checks are missing internally.</p></div>
+      <div><h3>Reproduce and extend</h3><p>Download each raw report above. Evaluation uses a deterministic Python CPU engine; no GPU benchmark, external AI API, private data or uploaded code. Research model weights are JSON.</p></div>
+    </div>
+  </section>
+  <footer class="footer">TensorGrade · An independent evaluation-quality research prototype. Results are limited to the disclosed datasets and fixtures.</footer>
+</main>
+</div>
+<script>
+const by = id => document.getElementById(id);
+const suites = ['fixed', 'random', 'property'];
+const suiteNames = {fixed:'Fixed examples',random:'Seeded random',property:'Property + random'};
+const partitions = ['train','validation','test','ood_test'];
+const partitionNames = {train:'Training',validation:'Validation',test:'Held-out test',ood_test:'PyTorch OOD'};
+const pretty = value => value.replaceAll('_',' ');
+const number = value => value.toLocaleString('en-US');
+const pct = value => (100*value).toFixed(1)+'%';
+const count = (a,b) => number(a)+' / '+number(b);
+
+function node(tag,text,cls) {
+  const element=document.createElement(tag);
+  if(text!==undefined) element.textContent=text;
+  if(cls) element.className=cls;
+  return element;
+}
+function cells(values) {
+  const tr=node('tr');
+  values.forEach(value => tr.append(value instanceof Node ? value : node('td',String(value))));
+  return tr;
+}
+function chip(text,state) {return node('span',text,'chip '+state)}
+function bar(value,style='') {
+  const track=node('div',undefined,'bar'),fill=node('span',undefined,style);
+  track.setAttribute('aria-hidden','true');fill.style.width=(100*Math.max(0,Math.min(1,value)))+'%';track.append(fill);return track;
+}
+function metric(title,value,description,context,ratio=null,highlight=false,style='') {
+  const card=node('article',undefined,'metric'+(highlight?' highlight':''));
+  card.append(node('div',title,'metric-title'),node('div',value,'score'),node('p',description));
+  if(ratio!==null)card.append(bar(ratio,style));
+  card.append(node('small',context));
+  return card;
+}
+function expand(title,data) {
+  const detail=node('details');detail.append(node('summary',title),node('pre',JSON.stringify(data,null,2)));return detail;
+}
+async function api(path) {
+  const response=await fetch(path,{cache:'no-store'});
+  if(!response.ok)throw Error('Request failed ('+response.status+')');
+  return response.json();
+}
+function status(id,message,state='') {
+  const e=by(id);e.textContent=message;e.dataset.state=state;
+}
+// Centralize loading, errors, and button state for all API actions.
+async function run(buttonId,statusId,pending,action) {
+  const button=by(buttonId);button.disabled=true;status(statusId,pending);
+  try {await action()} catch(error) {status(statusId,error.message,'error')} finally {button.disabled=false}
+}
+async function health() {
+  try{
+    const d=await api('/healthz');
+    by('health').textContent='Engine online · v'+d.version;by('healthdot').className='pulse live';
+  }catch(e){by('health').textContent='Engine unavailable';by('healthdot').className='pulse offline'}
+}
+async function benchmark() {
+  const split=by('split').value;
+  await run('bench','status','Executing seeded evaluations…',async()=>{
+    const d=await api('/api/benchmark?split='+encodeURIComponent(split));
+    const scores=by('scores'),taskTable=by('tasks'),familyTable=by('families');
+    scores.replaceChildren();taskTable.replaceChildren();familyTable.replaceChildren();
+    for(const k of suites){
+      const x=d.stats[k];
+      scores.append(metric(suiteNames[k],pct(x.mutation_score),count(x.mutant_killed,x.mutant_trials)+' mutants rejected',count(x.correct_accepted,x.correct_trials)+' correct accepted · '+number(x.candidate_invocations)+' calls',x.mutation_score,k==='property'));
+    }
+    for(const [task,results] of Object.entries(d.by_task))
+      taskTable.append(cells([pretty(task),...suites.map(k=>count(results[k].killed,results[k].trials))]));
+    const c=d.family_cluster_summary;
+    by('pairsummary').textContent=count(c.improved,c.count)+' families improved · '+c.unchanged+' unchanged · '+c.regressed+' regressed. Descriptive family-cluster bootstrap interval: '+(100*c.descriptive_bootstrap_95[0]).toFixed(1)+' to '+(100*c.descriptive_bootstrap_95[1]).toFixed(1)+' pp. Not an external generalization claim.';
+    for(const f of d.family_pairs){
+      const delta=node('td');delta.append(chip((f.paired_delta>0?'+':'')+(100*f.paired_delta).toFixed(0)+' pp',f.paired_delta>0?'pass':f.paired_delta<0?'fail':'neutral'));
+      familyTable.append(cells([pretty(f.task)+' / '+pretty(f.variant),count(f.kills.random,f.seeds),count(f.kills.property,f.seeds),delta]));
+    }
+    by('summary').textContent='Replay seeds: '+d.seeds.join(', ')+'. Random and property suites each use '+d.budget+' calls per implementation. Fixed uses three examples (unequal budget).';
+    by('download').href='/api/benchmark?split='+encodeURIComponent(split)+'&full=1';
+    if(split==='evaluation')by('heroMutation').textContent=pct(d.stats.property.mutation_score);
+    status('status','Benchmark complete · live engine results','ok');
+  });
+}
+function comparisonChart(title,m) {
+  const card=node('div',undefined,'compare-card');
+  card.append(node('div',title,'compare-title'));
+  for(const [name,value,style] of [['Learned model',m.model.average_precision,''],['Length-only',m.length_baseline.average_precision,'warn'],['Prevalence',m.base_rate,'']]){
+    const row=node('div',undefined,'chartrow');
+    row.append(node('div',name),bar(value,style),node('strong',value.toFixed(3)));
+    card.append(row);
+  }
+  return card;
+}
+async function risk() {
+  await run('risk','riskstatus','Loading JSON weights and evaluating held-out features…',async()=>{
+    const d=await api('/api/risk-model');
+    const cards=by('riskcards'),charts=by('riskcharts'),rows=by('riskrows'),samples=by('risksamples');
+    cards.replaceChildren();charts.replaceChildren();rows.replaceChildren();samples.replaceChildren();
+    for(const k of ['train','test','ood_test']){
+      const m=d.metrics[k];cards.append(metric(partitionNames[k],number(m.samples),number(m.late_failures)+' later failures','Average precision '+m.model.average_precision.toFixed(3)+' · prevalence '+m.base_rate.toFixed(3),null,k==='ood_test'));
+    }
+    for(const k of ['test','ood_test'])charts.append(comparisonChart(partitionNames[k],d.metrics[k]));
+    for(const k of partitions){
+      const m=d.metrics[k];
+      rows.append(cells([partitionNames[k],count(m.samples,m.late_failures),[m.model.average_precision,m.length_baseline.average_precision,m.base_rate].map(x=>x.toFixed(3)).join(' / '),count(m.model_top20.late_failures_caught,m.late_failures)+' · '+count(m.length_baseline.top20.late_failures_caught,m.late_failures),count(m.model.fn,m.model.fp)]));
+    }
+    for(const x of d.showcase_examples){
+      const id=node('td',x.task_id),obs=node('td'),prob=node('td');
+      id.append(node('div',x.source_example_id,'muted'));
+      obs.append(chip(x.label?'Later failure':'No later failure',x.label?'fail':'pass'));
+      prob.append(node('strong',pct(x.recomputed_probability)),bar(x.recomputed_probability));
+      samples.append(cells([id,obs,prob]));
+    }
+    const total=Object.values(d.provenance.splits).reduce((sum,x)=>sum+x.download_rows,0);
+    by('heroCandidates').textContent=number(total);
+    by('risknote').textContent='Important: length-only is stronger in-domain; the learned model performs better on the held-out PyTorch group. This is a retrospective prioritization experiment, not universal superiority or automatic grading. Threshold fixed using validation.';
+    status('riskstatus','Model loaded · live inference completed','ok');
+  });
+}
+async function regression() {
+  await run('regression','regstatus','Running numerical comparators…',async()=>{
+    const d=await api('/api/numerical-regression');
+    const cards=by('regscores'),table=by('regrows');
+    cards.replaceChildren();table.replaceChildren();
+    const strategies={naive_abs:'Naïve difference',naive_symmetric:'Naïve symmetric ratio',finite_aware:'Finite-aware gate'};
+    for(const k of Object.keys(strategies)){
+      const x=d.summary[k];
+      cards.append(metric(strategies[k],count(x.invalid_accepted,x.invalid_trials),'Invalid fixtures falsely accepted',count(x.valid_accepted,x.valid_trials)+' valid accepted',x.invalid_accepted/x.invalid_trials,k==='finite_aware',x.invalid_accepted?'bad':''));
+    }
+    for(const f of d.fixtures){
+      const name=node('td',pretty(f.fixture)),actual=node('td');
+      name.append(node('div',pretty(f.task),'muted'));
+      actual.append(node('code',JSON.stringify(f.actual)),expand('Inputs & expected',{inputs:f.inputs,expected:f.expected}));
+      const grades=Object.keys(strategies).map(k=>{const g=f.grades[k],td=node('td');td.append(chip(g.accepted?'Accept':'Reject',g.decision_correct?'pass':'fail'),node('div',g.reason,'muted'));return td});
+      table.append(cells([name,actual,...grades]));
+    }
+    const x=d.summary.finite_aware;by('heroRegression').textContent=count(x.invalid_accepted,x.invalid_trials);
+    status('regstatus',number(d.fixtures.length)+' fixtures evaluated · incorrect decisions shown in red','ok');
+  });
+}
+async function trial() {
+  const seed=Number(by('seed').value),task=by('task').value;
+  if(by('seed').value===''||!Number.isInteger(seed)||seed<0||seed>2147483647){status('trialstatus','Enter a seed from 0 to 2147483647.','error');return}
+  await run('trial','trialstatus','Executing trusted candidate fixtures…',async()=>{
+    const d=await api('/api/trial?task='+encodeURIComponent(task)+'&seed='+seed);
+    const table=by('trials');table.replaceChildren();
+    for(const row of d.rows){
+      const name=node('td',pretty(row.variant));name.append(node('div',row.split,'muted'));
+      const grades=suites.map(k=>{
+        const score=row.scores[k],td=node('td');
+        td.append(chip(count(score.passed,score.total)+' · '+(score.accepted?'Pass':'Reject'),score.accepted?'pass':'fail'));
+        if(score.first_failure)td.append(expand(score.first_failure.name,{reason:score.first_failure.reason,inputs:score.first_failure.inputs,expected:score.first_failure.expected,seed:score.seed}));
+        return td;
+      });
+      table.append(cells([name,...grades]));
+    }
+    status('trialstatus','Trial complete · expand a failing probe to replay the input','ok');
+  });
+}
+by('bench').addEventListener('click',benchmark);
+by('risk').addEventListener('click',risk);
+by('regression').addEventListener('click',regression);
+by('trial').addEventListener('click',trial);
+for(const link of document.querySelectorAll('nav a'))link.addEventListener('click',()=>{
+  document.querySelectorAll('nav a').forEach(a=>a.removeAttribute('aria-current'));
+  link.setAttribute('aria-current','location');
+});
+health();benchmark();risk();regression();trial();
+</script>
+</body>
+</html>
