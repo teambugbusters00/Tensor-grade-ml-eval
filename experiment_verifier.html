@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f3ee">
+<title>TensorGrade | Research experiment verifier</title>
+<style>
+:root{color-scheme:light;--ink:#152420;--muted:#52645d;--paper:#f4f3ee;--line:#d4dcd6;--green:#0d6045;--green-light:#dbece3;--dark:#183329;--red:#9e322d;--amber:#875011;--white:#fff;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+a{color:var(--green);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #a65b17;outline-offset:3px}
+header{padding:17px max(18px,4vw);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#ebece6}
+.brand{font-size:21px;letter-spacing:-.06em;font-weight:800;color:var(--ink);text-decoration:none}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav a{font-size:14px;font-weight:700}
+main{max-width:1240px;padding:24px 28px 48px;margin:auto}
+.hero{border-radius:8px;background:var(--dark);color:white;padding:34px;position:relative}
+.eyebrow{font-size:12px;letter-spacing:.1em;font-weight:800;text-transform:uppercase;color:var(--muted)}
+.hero .eyebrow{color:#bad6c7}
+h1{font-size:clamp(38px,6vw,70px);line-height:1.05;letter-spacing:-.06em;margin:12px 0 14px}
+.hero p{color:#d5e4db;max-width:760px;font-size:17px;line-height:1.6}
+.hero .hero-meta{display:flex;gap:14px 24px;flex-wrap:wrap;border-top:1px solid #587164;padding-top:20px;margin-top:24px;font-size:15px;color:#d8e7de}
+.hero a{color:#d6f2dd}
+section{margin-top:22px;background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+section>div{padding:22px 24px}
+section>div+div{border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3vw,33px);letter-spacing:-.04em;margin:9px 0}
+h3{font-size:19px;letter-spacing:-.02em;margin:0 0 10px}
+p{color:var(--muted);line-height:1.65;margin:8px 0;max-width:83ch}
+.controls{display:flex;gap:12px 18px;align-items:end;flex-wrap:wrap}
+label{display:flex;gap:7px;flex-direction:column;font-size:13px;font-weight:700;color:var(--muted)}
+button,select{min-height:44px;border-radius:5px;padding:10px 14px;font:inherit}
+button{background:var(--green);color:white;font-weight:700;border:1px solid var(--green);cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+select{background:white;color:var(--ink);border:1px solid #aebfb5}
+.status{font-size:13px;font-weight:650;color:var(--muted);min-height:22px;margin:12px 0;overflow-wrap:anywhere}
+.status[data-ok=true]{color:var(--green)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.metric{border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.metric .number{font-size:clamp(24px,3vw,37px);font-variant-numeric:tabular-nums;letter-spacing:-.05em;font-weight:800}
+.metric .lab{font-size:13px;line-height:1.4;color:var(--muted)}
+.verdict{border-radius:5px;padding:12px 15px;font-weight:700;background:#dbece3;color:var(--green);margin-bottom:10px}
+.verdict[data-verdict=inconclusive]{background:#f7ecd8;color:var(--amber)}
+.verdict[data-verdict=rejected_at_margin]{background:#f7dddd;color:var(--red)}
+.bars{display:grid;gap:8px;margin:16px 0}
+.bar-row{display:grid;grid-template-columns:66px minmax(0,1fr) 85px;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.bar-track{height:19px;background:#edf0ed;position:relative;border-radius:3px}
+.bar-zero{position:absolute;top:0;height:100%;width:1px;background:#53675d;left:50%}
+.bar{position:absolute;height:100%;border-radius:3px;background:var(--green)}
+.bar.negative{background:var(--red)}
+.bar-label{text-align:right;font-weight:650}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:520px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#f1f4f1;font-size:12px;font-weight:800;color:var(--muted)}
+td:last-child{font-weight:700}
+tr:last-child td{border-bottom:0}
+strong{color:var(--ink)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f4f1;padding:14px;border-radius:5px;font-size:12px;max-height:280px;overflow:auto}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.info-card{border:1px solid var(--line);border-radius:6px;padding:14px}
+footer{color:var(--muted);font-size:13px;margin-top:20px;line-height:1.7}
+@media(max-width:680px){main{padding:15px 12px 32px}.hero{padding:22px}.hero p{font-size:15px}section>div{padding:16px}.metrics,.cols{grid-template-columns:1fr}.metric .number{font-size:30px}.controls button,.controls label{width:100%}nav{gap:12px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">TensorGrade / Experiments</a><nav aria-label="Research navigation"><a href="/">Grader laboratory</a><a href="#method">Methodology</a></nav></header>
+<main>
+<div class="hero">
+  <div class="eyebrow">Independent research / controlled CPU experiments</div>
+  <h1>Does the improvement survive fresh seeds?</h1>
+  <p>Reproduce the uncertainty behind a single “winning” ML training run. This study trains policies and classifiers on independent seeds, then treats the seed pair—not individual episodes or examples—as the statistical unit.</p>
+  <div class="hero-meta"><span>64 actual local trainings</span><span>2 independent benchmark tasks</span><span>Frozen discovery → confirmation protocol</span></div>
+</div>
+<section aria-labelledby="results">
+<div><div class="eyebrow">01 / Evidence and measurement</div><h2 id="results">Research claim verification</h2><p>The strongest discovery result is deliberately selected to demonstrate optimistic reporting. The verifier recomputes paired evidence from measured artifacts, not from a simulated result or a fresh live training run.</p>
+<div class="controls"><label>Experiment<select id="experiment"><option value="rl">CartPole-v1 / PPO vs REINFORCE</option><option value="digits">UCI Optdigits / learning rate</option></select></label><button id="run">Rerun statistical verification</button><a href="/api/experiment-verifier" download="tensorgrade-experiment-report.json">Download complete measured evidence</a></div>
+<div id="status" class="status" role="status" aria-live="polite">Loading measured evidence…</div></div>
+<div>
+<div class="verdict" id="verdict" hidden></div><div class="metrics" id="metrics"></div>
+<p id="budget"></p><p id="interpretation"></p>
+</div>
+<div><h3>Confirmation pairs / new training seeds</h3><p>Each bar shows candidate minus baseline. Vertical midpoint is zero. Positive evidence is not assumed to generalize beyond this task and training budget.</p><div id="bars" class="bars" role="img" aria-label="Paired effect chart"></div>
+<div class="table-wrap"><table><thead><tr><th>Training seed</th><th>Baseline</th><th>Candidate</th><th>Difference</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div><h3>Discovery pairs / selected-run optimism</h3><div class="table-wrap"><table><thead><tr><th>Training seed</th><th>Baseline</th><th>Candidate</th><th>Difference</th></tr></thead><tbody id="discovery"></tbody></table></div><p id="selectionNote"></p></div>
+</section>
+<section aria-labelledby="inspect"><div><div class="eyebrow">02 / Inspect the measured run</div><h2 id="inspect">Raw run inspector</h2><p>Each training result includes measured time, per-epoch or rollout logs, exact seeds, and actual evaluation outcomes. The primary raw file additionally preserves policy weights and per-example prediction outcomes.</p><div class="controls"><label>Confirmation seed<select id="seed"></select></label></div></div><div class="cols" id="inspectRows"></div></section>
+<section id="method"><div>
+<div class="eyebrow">03 / Protocol, provenance and scope</div><h2>What is being verified?</h2>
+<p>The motivation is the founder's public discussion of separating real improvements from lucky runs in autonomous ML research, including reward variability and training seeds. This is an independent study, not a replication of his paper or TensorTonic's internal data.</p>
+<ul><li><a href="https://in.linkedin.com/in/pratham-grover-428123147">Founder public research discussion</a></li><li><a href="https://gymnasium.farama.org/environments/classic_control/cart_pole/">Gymnasium CartPole-v1 specification</a> · <a href="https://arxiv.org/abs/1707.06347">PPO paper</a></li><li><a href="https://doi.org/10.24432/C50P49">Official UCI Optdigits dataset</a>, Alpaydin &amp; Kaynak (1998), CC BY 4.0.</li><li><a href="https://github.com/teambugbusters00/Tensor-grade-ml-eval">Source, frozen protocol, training logs, tests and attribution</a></li></ul>
+<p><strong>RL:</strong> 8,192 transitions per policy, same actor architecture and paired initial training seed. PPO reuses rollout data while REINFORCE uses complete episodes, so environment interaction is matched, not optimizer steps or FLOPs. CartPole reward saturation at 500 is a further limit. Evaluation uses 20 independent initial-state seeds per policy.</p>
+<p><strong>Supervised:</strong> 20 epochs on 3,058 fixed official-training examples, same architecture and data order per pair. Discovery uses 765 validation examples; confirmation uses the 1,797 official heldout-writer test examples. Only learning rate changes. Results measure model-seed variation conditional on the dataset, not population uncertainty.</p>
+<p><strong>Statistics:</strong> 6 discovery + 10 confirmation training seed pairs per task, 20,000 paired-seed bootstrap resamples and an exact two-sided sign-flip test under symmetric paired errors. The pre-specified practically meaningful threshold is +10 CartPole return or +0.5 accuracy percentage points. A lower confidence bound above the threshold means supported; an upper bound at or below it means rejected at margin; otherwise inconclusive. Percentile bootstrap intervals with 10 pairs are approximate. Two exploratory comparisons are not multiplicity-adjusted. No GPU benchmarking or large-scale LLM training claimed.</p>
+<div class="status" id="provenance"></div></div></section>
+<footer>TensorGrade research workbench. Actual offline training artifacts, deterministic server-side analysis, no proprietary data.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let report=null;
+const names={rl:{base:"REINFORCE",candidate:"PPO",unit:"return",dp:2},digits:{base:"MLP · LR 0.001",candidate:"MLP · LR 0.003",unit:"pp",dp:3}};
+const fmt=(value,dp=2)=>Number(value).toFixed(dp);
+const signed=(value,dp=2)=>(value>=0?"+":"")+fmt(value,dp);
+function node(tag,content,cls){const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n}
+function tile(label,value,detail){const n=node("div",undefined,"metric");n.append(node("div",label,"lab"),node("div",value,"number"),node("div",detail,"lab"));return n}
+function renderRows(id,pairs,dp){$(id).replaceChildren(...pairs.map(p=>{const tr=node("tr");[p.seed,fmt(p.baseline,dp),fmt(p.candidate,dp),signed(p.delta,dp)].forEach(x=>tr.append(node("td",x)));return tr}))}
+function drawBars(pairs,dp){const span=Math.max(1e-9,...pairs.map(p=>Math.abs(p.delta)));$("bars").replaceChildren(...pairs.map(p=>{
+  const n=node("div",undefined,"bar-row"),track=node("div",undefined,"bar-track"),bar=node("div",undefined,p.delta<0?"bar negative":"bar");
+  bar.style.left=p.delta>=0?"50%":(50-50*Math.abs(p.delta)/span)+"%";
+  bar.style.width=50*Math.abs(p.delta)/span+"%";track.append(node("div",undefined,"bar-zero"),bar);
+  n.append(node("span",p.seed),track,node("span",signed(p.delta,dp),"bar-label"));return n
+}))}
+function renderInspector(){
+ if(!report)return;
+ const key=$("experiment").value, seed=Number($("seed").value),runs=report.raw[key+"_runs"].filter(r=>r.stage==="confirmation"&&r.seed===seed);
+ $("inspectRows").replaceChildren(...runs.map(r=>{
+   const card=node("div",undefined,"info-card"),label=key==="rl"?"Return":"Accuracy";
+   card.append(node("h3",r.algorithm),node("p",label+": "+fmt(r.metric,names[key].dp)+" · Train "+fmt(r.training_seconds,3)+" s"));
+   const detail=key==="rl"?{training_steps:r.environment_steps,update_transitions:r.transitions_used_for_updates,dropped_partial:r.dropped_partial_transitions,eval_episode_seeds:r.eval_episode_seeds,eval_episode_returns:r.eval_episode_returns,learning_log:r.training_log}: {train_examples:r.train_examples,epochs:r.epochs,evaluation_examples:r.evaluation_examples,correct:r.evaluation_correct.reduce((a,b)=>a+b,0),prediction_sample:r.predictions.slice(0,20),checkpoint_sha256:r.checkpoint_sha256_le_float64,learning_log:r.training_log};
+   card.append(node("pre",JSON.stringify(detail,null,2)));return card
+ }))
+}
+function render(){
+ const key=$("experiment").value,exp=report.experiments[key],stats=exp.confirmation_stats,meta=names[key],dp=meta.dp,unit=meta.unit;
+ const verdict=$("verdict");verdict.hidden=false;verdict.dataset.verdict=stats.verdict;
+ verdict.textContent=({supported:"Supported at the pre-specified margin",rejected_at_margin:"Not supported at the pre-specified margin",inconclusive:"Inconclusive at the pre-specified margin"})[stats.verdict];
+ $("metrics").replaceChildren(tile("Best selected discovery run",signed(exp.naive_max_discovery_delta,dp)+" "+unit,"Seed "+exp.naive_selected_seed+" · exploratory maximum"),tile("Independent confirmation mean",signed(stats.mean,dp)+" "+unit,stats.n+" fresh training seed pairs"),tile("95% paired bootstrap interval","["+fmt(stats.ci95[0],dp)+", "+fmt(stats.ci95[1],dp)+"]","Margin "+signed(stats.practical_margin,dp)+" "+unit+" · p="+fmt(stats.sign_flip_p,4)));
+ $("budget").textContent=key==="rl"?"Matched 8,192 environment interactions per policy; 20 evaluation episodes per seed and algorithm.":"Matched 20 training epochs on 3,058 examples; official writer-independent test split has 1,797 examples.";
+ $("interpretation").textContent=meta.candidate+" minus "+meta.base+": a single maximized discovery run gives a different estimate from independent confirmation. This is an inference over training seeds only.";
+ $("selectionNote").textContent="Discovery mean "+signed(exp.mean_discovery_delta,dp)+" "+unit+"; maximum-to-confirmation gap "+signed(exp.apparent_optimism_gap,dp)+" "+unit+". Not all of this gap is selection bias; sample variation and different data split in Optdigits also contribute.";
+ renderRows("rows",exp.confirmation,dp);renderRows("discovery",exp.discovery,dp);drawBars(exp.confirmation,dp);
+ $("seed").replaceChildren(...exp.confirmation.map(p=>{const n=node("option",p.seed);n.value=p.seed;return n}));renderInspector();
+ $("provenance").textContent="Protocol SHA-256: "+report.protocol_sha256+" · Training completed "+report.completed_at+" · Python "+report.provenance.python+" / NumPy "+report.provenance.numpy+" / gymnasium "+report.provenance.gymnasium+" / scikit-learn "+report.provenance.scikit_learn;
+}
+async function verify(){
+ const button=$("run"), status=$("status");button.disabled=true;status.dataset.ok=false;status.textContent="Recomputing paired statistics from checksummed measured artifacts…";
+ try{const response=await fetch("/api/experiment-verifier",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);
+ report=await response.json();render();
+ const v=report.verification_run;
+ status.dataset.ok=true;status.textContent=v?"Verified "+v.id.slice(0,12)+" · "+v.completed_at+" · "+fmt(v.analysis_ms,1)+" ms analysis (not model retraining)":"Measured evidence verified.";
+ }catch(error){status.textContent="Verification unavailable: "+error.message;}finally{button.disabled=false}
+}
+$("experiment").addEventListener("change",()=>{if(report)render()});$("seed").addEventListener("change",renderInspector);$("run").addEventListener("click",verify);verify();
+</script>
+</body>
+</html>
